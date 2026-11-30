@@ -1416,7 +1416,7 @@ label {
         background: var(--bg-app);
     }
     .container {
-        max-width: 940px;
+        max-width: 1440px;
         padding: var(--sp-8);
         border-radius: var(--r-2xl);
     }
@@ -1433,10 +1433,6 @@ label {
     /* A touch more room in the controls now that space allows */
     .glass-input { padding: 14px 16px; }
     .section-title { font-size: 16px; }
-}
-
-@media (min-width: 1440px) {
-    .container { max-width: 1040px; }
 }
 
 /* ---- 18. Accessibility ------------------------------------ */
@@ -3190,6 +3186,53 @@ body.boot-login .container { visibility: hidden; }
 .tools-menu-panel { flex-direction: column; gap: 12px; }
 .manpower-panel { color: var(--text-1); }
 .rest-time-panel { color: var(--text-1); }
+.gsd-element-panel { padding: 12px 20px 24px; color: var(--text-1); }
+.gsd-element-toolbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); }
+.gsd-element-file-control { min-width: 0; grid-column: 2; grid-row: 1; justify-self: start; }
+.gsd-element-controls { display: contents; }
+.gsd-display-unit { grid-column: 1; grid-row: 1; flex: 0 0 auto; margin: 0; }
+@media (min-width: 768px) {
+    .gsd-display-unit { transform: translateY(20px); }
+}
+.gsd-element-actions { grid-column: 3; grid-row: 1; display: flex; flex: 0 0 auto; align-items: center; gap: var(--sp-2); }
+.gsd-element-import-group { position: relative; display: flex; align-items: center; }
+.gsd-element-import-btn { flex: 0 0 auto; min-height: 40px; padding: 10px 14px; white-space: nowrap; }
+.gsd-element-file-status { min-width: 0; display: grid; gap: 2px; color: var(--text-2); font-size: 12px; }
+.gsd-metadata { position: absolute; right: 0; bottom: calc(100% + 4px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 14px; max-width: min(560px, 42vw); font-size: 11px; }
+.gsd-metadata[hidden] { display: none; }
+.gsd-metadata-item { white-space: nowrap; }
+.gsd-metadata-item strong { color: var(--text-1); font-size: 11px; font-weight: 700; }
+.gsd-element-summary-wrap { margin-top: 0; }
+.gsd-elements-details { margin-top: var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+.gsd-elements-details > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; color: var(--text-1); font-size: 13px; font-weight: 700; cursor: pointer; }
+.gsd-element-list-wrap { width: 100%; max-width: 100%; max-height: 60vh; overflow: auto; overscroll-behavior: contain; border-top: 1px solid var(--border); }
+.gsd-element-list-table { width: 100%; min-width: 566px; table-layout: fixed; }
+.gsd-element-list-table th,
+.gsd-element-list-table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gsd-element-list-table th:nth-child(1), .gsd-element-list-table td:nth-child(1) { width: 38px; }
+.gsd-element-list-table th:nth-child(2), .gsd-element-list-table td:nth-child(2) { width: 52px; }
+.gsd-element-list-table th:nth-child(3), .gsd-element-list-table td:nth-child(3) { width: 82px; }
+.gsd-element-list-table th:nth-child(4), .gsd-element-list-table td:nth-child(4) { width: 160px; }
+.gsd-element-list-table th:nth-child(5), .gsd-element-list-table td:nth-child(5) { width: 60px; }
+.gsd-element-list-table th:nth-child(6), .gsd-element-list-table td:nth-child(6) { width: 82px; }
+.gsd-element-list-table th:nth-child(7), .gsd-element-list-table td:nth-child(7) { width: 92px; }
+.gsd-element-list-table td:nth-child(1),
+.gsd-element-list-table td:nth-child(2),
+.gsd-element-list-table td:nth-child(5),
+.gsd-element-list-table td:nth-child(6),
+.gsd-element-list-table td:nth-child(7) { text-align: center; }
+.gsd-element-cell-trigger { display: block; width: 100%; overflow: hidden; padding: 0; border: 0; background: transparent; color: var(--text-1); font: inherit; text-align: left; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.gsd-element-cell-trigger:hover { color: var(--accent-700); text-decoration: underline; }
+.gsd-element-cell-trigger:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
+.gsd-element-detail-dialog { width: min(100%, 560px); max-height: min(80vh, 720px); overflow-y: auto; }
+.gsd-element-detail-meta { margin: 0; color: var(--text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.gsd-element-detail-field { margin-top: var(--sp-4); }
+.gsd-element-detail-field strong,
+.gsd-element-detail-stats dt { color: var(--text-2); font-size: 12px; font-weight: 600; }
+.gsd-element-detail-field p { margin: 4px 0 0; color: var(--text-1); line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.gsd-element-detail-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); margin: var(--sp-4) 0 0; padding-top: var(--sp-3); border-top: 1px solid var(--border); }
+.gsd-element-detail-stats div { min-width: 0; }
+.gsd-element-detail-stats dd { margin: 4px 0 0; color: var(--text-1); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .rest-time-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); margin-bottom: var(--sp-2); }
 .rest-time-display-unit { margin: 0 auto 0 0; }
 .rest-time-settings-btn { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text-2); font-size: 22px; cursor: pointer; }
@@ -3715,7 +3758,15 @@ body.boot-login .container { visibility: hidden; }
     .capacity-recovery-progress { grid-template-columns: 1fr; }
     .daily-capacity-panel,
     .manpower-panel,
-    .rest-time-panel { padding-left: 0; padding-right: 0; }
+    .rest-time-panel,
+    .gsd-element-panel { padding-left: 0; padding-right: 0; }
+    .gsd-element-toolbar { grid-template-columns: minmax(0, 1fr); }
+    .gsd-element-file-control { grid-column: 1; grid-row: 1; }
+    .gsd-element-controls { grid-column: 1; grid-row: 2; display: flex; width: 100%; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+    .gsd-display-unit,
+    .gsd-element-actions { grid-column: auto; grid-row: auto; }
+    .gsd-metadata { display: none; }
+    .gsd-element-detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .manpower-results { grid-template-columns: 1fr; }
 }
 .ie-sam-visually-hidden {

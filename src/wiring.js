@@ -15,6 +15,8 @@ import {
     openLineBalanceTool, calculateLineBalanceUI, saveLineBalanceInputs, clearLineBalanceData,
     openLineEfficiencyTool, calculateLineEfficiencyUI, saveLineEfficiencyInputs, clearLineEfficiencyData,
     openRestTimeTool, openRestTimeConfig, closeRestTimeConfig, setRestTimeDisplayUnit, calculateRestTimeUI, saveRestTimeInputs, clearRestTimeData,
+    openGsdElementTool, setGsdDisplayUnit, calculateGsdElementUI, importGsdCsv,
+    openGsdElementDetail, closeGsdElementDetail,
     calculateManpowerUI, saveManpowerInputs,
     setManpowerSamUnit,
     setDailyCapacitySamUnit, calculateDailyCapacityUI,
@@ -79,13 +81,23 @@ document.getElementById('swRoundsInput')?.addEventListener('input', () => swSetS
     'restTimeAmvInput', 'restTimeRaInput', 'restTimeMdaInput', 'restTimeCaInput'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', () => {
         calculateRestTimeUI();
+            calculateGsdElementUI();
         saveRestTimeInputs();
     });
 });
 document.querySelectorAll('input[name="restTimeTmuFactor"]').forEach(input => input.addEventListener('change', () => {
     calculateRestTimeUI();
+    calculateGsdElementUI();
     saveRestTimeInputs();
 }));
+document.getElementById('gsdCsvFileInput')?.addEventListener('change', event => {
+    const input = event.currentTarget;
+    importGsdCsv(input.files?.[0]);
+    input.value = '';
+});
+document.getElementById('gsdElementDetailModal')?.addEventListener('click', event => {
+    if (event.target.id === 'gsdElementDetailModal') closeGsdElementDetail();
+});
 document.getElementById('dailyCapacityScheduleBody')?.addEventListener('input', event => {
     const input = event.target.closest('[data-capacity-period]');
     if (input) setDailyCapacityPeriod(Number(input.dataset.capacityPeriod), input.value);
@@ -131,6 +143,7 @@ window.addEventListener('pagehide', () => {
     if (document.getElementById('dailyCapacityPanel')?.style.display !== 'none') saveDailyCapacityInputs();
     if (document.getElementById('manpowerPanel')?.style.display !== 'none') saveManpowerInputs();
     if (document.getElementById('restTimePanel')?.style.display !== 'none') saveRestTimeInputs();
+    if (document.getElementById('gsdElementPanel')?.style.display !== 'none') saveRestTimeInputs();
     if (document.getElementById('lineBalancePanel')?.style.display !== 'none') saveLineBalanceInputs();
     if (document.getElementById('lineEfficiencyPanel')?.style.display !== 'none') saveLineEfficiencyInputs();
 });
@@ -188,6 +201,11 @@ const ACTIONS = {
     'manpower-open': () => openManpowerTool(),
     'manpower-clear': () => clearManpowerData(),
     'rest-time-open': () => openRestTimeTool(),
+    'gsd-element-open': () => openGsdElementTool(),
+    'gsd-display-unit': arg => setGsdDisplayUnit(arg),
+    'gsd-file-open': () => document.getElementById('gsdCsvFileInput')?.click(),
+    'gsd-element-detail': arg => openGsdElementDetail(arg),
+    'gsd-element-detail-close': () => closeGsdElementDetail(),
     'rest-time-clear': () => clearRestTimeData(),
     'line-balance-open': () => openLineBalanceTool(),
     'line-balance-clear': () => clearLineBalanceData(),

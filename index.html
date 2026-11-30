@@ -372,7 +372,7 @@
 <!-- ============ Footer ============ -->
 <footer class="app-footer">
     <hr>
-    <p>© CSA Evaluation · <span id="appVersion">v1.30.51</span></p>
+    <p>© CSA Evaluation · <span id="appVersion">v1.30.74</span></p>
 </footer>
 
 <!-- ============ Mobile bottom navigation ============ -->
@@ -1022,6 +1022,17 @@
                 </span>
                 <svg class="tools-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
+            <button type="button" class="tools-card" data-action="gsd-element-open">
+                <span class="tools-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                        <path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h8"/>
+                    </svg>
+                </span>
+                <span class="tools-card-copy">
+                    <span class="tools-card-title lang-text" data-key="gsd_element_title">GSD Element</span>
+                </span>
+                <svg class="tools-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
             <button type="button" class="tools-card" data-action="line-balance-open">
                 <span class="tools-card-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
@@ -1400,6 +1411,93 @@
             </section>
             <p id="restTimeStatus" class="rest-time-status" role="status" aria-live="polite"></p>
         </section>
+        <section class="gsd-element-panel" id="gsdElementPanel" style="display:none;">
+            <div class="gsd-element-toolbar">
+                <div class="gsd-element-file-control">
+                    <div class="gsd-element-file-status" role="status" aria-live="polite">
+                        <span id="gsdImportMessage" class="lang-text"></span>
+                    </div>
+                </div>
+                <div class="gsd-element-controls">
+                    <div class="unit-toggle-group gsd-display-unit" role="group" aria-label="หน่วยแสดงผล">
+                        <button type="button" class="unit-toggle-btn active" data-action="gsd-display-unit" data-arg="min" aria-pressed="true"><span class="lang-text" data-key="unit_min">นาที</span></button>
+                        <button type="button" class="unit-toggle-btn" data-action="gsd-display-unit" data-arg="sec" aria-pressed="false"><span class="lang-text" data-key="unit_sec">วินาที</span></button>
+                    </div>
+                    <div class="gsd-element-actions">
+                        <input type="file" id="gsdCsvFileInput" accept=".csv,text/csv" hidden>
+                        <div class="gsd-element-import-group">
+                            <div id="gsdMetadata" class="gsd-metadata" hidden></div>
+                            <button type="button" class="btn-submit gsd-element-import-btn" data-action="gsd-file-open">
+                                <span class="lang-text" data-key="gsd_import_button">นำเข้าไฟล์ CSV</span>
+                            </button>
+                        </div>
+                        <button type="button" class="rest-time-settings-btn" data-action="rest-time-config-open" data-key-title="rest_time_settings" data-key-aria-label="rest_time_settings" title="ตั้งค่า" aria-label="ตั้งค่า"><span aria-hidden="true">⚙</span></button>
+                    </div>
+                </div>
+            </div>
+            <div class="rest-time-table-wrap gsd-element-summary-wrap" role="region" tabindex="0" data-key-aria-label="rest_time_table_label" aria-label="Standard minute value breakdown">
+                <table class="rest-time-table tools-data-table">
+                    <thead><tr>
+                        <th scope="col" class="lang-text" data-key="rest_time_component">รายการ</th>
+                        <th scope="col" class="lang-text" data-key="rest_time_tmu">TMU</th>
+                        <th scope="col" id="gsdBasicHeader" class="lang-text" data-key="rest_time_basic_minutes">Basic (min)</th>
+                        <th scope="col" id="gsdPaHeader" class="lang-text" data-key="rest_time_pa_minutes">PA (min)</th>
+                        <th scope="col" id="gsdDelayHeader" class="lang-text" data-key="rest_time_delay_minutes">Delay (min)</th>
+                        <th scope="col" id="gsdTotalHeader" class="lang-text" data-key="rest_time_total_minutes">Total (min)</th>
+                        <th scope="col" id="gsdCHeader" class="lang-text" data-key="rest_time_c_minutes">C (min)</th>
+                        <th scope="col" id="gsdSmvHeader" class="lang-text" data-key="rest_time_smv_minutes">SMV (min)</th>
+                    </tr></thead>
+                    <tbody>
+                        <tr><th scope="row" class="lang-text" data-key="rest_time_manual">Manual</th><td><output id="gsdManualTmu">—</output></td><td><output id="gsdManualBasic">—</output></td><td><output id="gsdManualPa">—</output></td><td><output id="gsdManualDelay">—</output></td><td><output id="gsdManualTotal">—</output></td><td><output id="gsdManualC">—</output></td><td></td></tr>
+                        <tr><th scope="row" class="lang-text" data-key="rest_time_machine">Machine</th><td><output id="gsdMachineTmu">—</output></td><td><output id="gsdMachineBasic">—</output></td><td><output id="gsdMachinePa">—</output></td><td><output id="gsdMachineDelay">—</output></td><td><output id="gsdMachineTotal">—</output></td><td><output id="gsdMachineC">—</output></td><td></td></tr>
+                        <tr><th scope="row" class="lang-text" data-key="rest_time_bundle">Bundle</th><td><output id="gsdBundleTmu">—</output></td><td><output id="gsdBundleBasic">—</output></td><td><output id="gsdBundlePa">—</output></td><td><output id="gsdBundleDelay">—</output></td><td><output id="gsdBundleTotal">—</output></td><td><output id="gsdBundleC">—</output></td><td></td></tr>
+                        <tr class="rest-time-table-totals"><th scope="row" class="lang-text" data-key="rest_time_totals">Totals</th><td><output id="gsdTotalTmu">—</output></td><td><output id="gsdTotalBasic">—</output></td><td><output id="gsdTotalPa">—</output></td><td><output id="gsdTotalDelay">—</output></td><td><output id="gsdTotalMinutes">—</output></td><td><output id="gsdTotalC">—</output></td><td><output id="gsdSmv">—</output></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <details id="gsdElementsDetails" class="gsd-elements-details" hidden>
+                <summary><span class="lang-text" data-key="gsd_elements_toggle">รายการ Element ในไฟล์</span><span id="gsdElementCount"></span></summary>
+                <div class="gsd-element-list-wrap" role="region" tabindex="0">
+                    <table class="tools-data-table gsd-element-list-table">
+                        <thead><tr>
+                            <th scope="col">#</th><th scope="col">Type</th><th scope="col">Code</th>
+                            <th scope="col" class="lang-text" data-key="gsd_column_title">รายการ</th>
+                            <th scope="col" class="lang-text" data-key="gsd_column_frequency">จำนวนครั้ง</th>
+                            <th scope="col" class="lang-text" data-key="gsd_column_tmu">Total TMU</th>
+                            <th scope="col" id="gsdElementBasicHeader" class="lang-text" data-key="rest_time_basic_minutes">Basic (นาที)</th>
+                        </tr></thead>
+                        <tbody id="gsdElementsBody"></tbody>
+                        <tfoot><tr class="rest-time-table-totals">
+                            <th scope="row" colspan="5" class="lang-text" data-key="rest_time_totals">Totals</th>
+                            <td><output id="gsdElementsTotalTmu">—</output></td>
+                            <td><output id="gsdElementsTotalBasic">—</output></td>
+                        </tr></tfoot>
+                    </table>
+                </div>
+            </details>
+        </section>
+        <div id="gsdElementDetailModal" class="capacity-config-backdrop" style="display:none;" role="presentation">
+            <section class="capacity-config-dialog gsd-element-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="gsdElementDetailHeading">
+                <header class="capacity-config-header">
+                    <h3 id="gsdElementDetailHeading" class="lang-text" data-key="gsd_element_title">GSD Element</h3>
+                    <button type="button" class="capacity-config-close" data-action="gsd-element-detail-close" data-key-title="tools_close" data-key-aria-label="tools_close" title="ปิด" aria-label="ปิด">×</button>
+                </header>
+                <p id="gsdElementDetailMeta" class="gsd-element-detail-meta"></p>
+                <div class="gsd-element-detail-field">
+                    <strong class="lang-text" data-key="gsd_column_title">รายการ</strong>
+                    <p id="gsdElementDetailName"></p>
+                </div>
+                <div class="gsd-element-detail-field">
+                    <strong class="lang-text" data-key="gsd_column_description">รายละเอียด</strong>
+                    <p id="gsdElementDetailDescription"></p>
+                </div>
+                <dl class="gsd-element-detail-stats">
+                    <div><dt class="lang-text" data-key="gsd_column_frequency">จำนวนครั้ง</dt><dd id="gsdElementDetailFrequency">—</dd></div>
+                    <div><dt class="lang-text" data-key="gsd_column_tmu">Total TMU</dt><dd id="gsdElementDetailTmu">—</dd></div>
+                    <div><dt id="gsdElementDetailBasicHeader" class="lang-text" data-key="rest_time_basic_minutes">Basic (นาที)</dt><dd id="gsdElementDetailBasic">—</dd></div>
+                </dl>
+            </section>
+        </div>
         <div id="restTimeConfig" class="capacity-config-backdrop" style="display:none;" role="presentation">
             <section class="capacity-config-dialog rest-time-config-dialog" role="dialog" aria-modal="true" aria-labelledby="restTimeConfigTitle">
                 <header class="capacity-config-header">

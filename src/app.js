@@ -33,6 +33,7 @@ import {
     handleHistorySave, openCompareView, closeHistoryModal, historyModal,
 } from './history.js';
 import { updateTutProgressBadge, tutorialOnLangChange, tutBack, closeTutorial } from './tutorial.js';
+import { gsdBasicMinutes, parseGsdCsv } from './gsd.js';
 
 // ============================================================
 // GOOGLE FORMS CONFIG
@@ -751,6 +752,9 @@ export function calculateLineEfficiencyUI() {
 
 const REST_TIME_DEFAULT_SETTINGS = Object.freeze({ raPercent: '16', mdaPercent: '6', caPercent: '1', tmuFactor: '0.0005' });
 let _restTimeDisplayUnit = 'min';
+let _gsdDisplayUnit = 'min';
+let _gsdImported = null;
+let _gsdDetailReturnFocus = null;
 const REST_TIME_SETTING_IDS = Object.freeze({
     raPercent: 'restTimeRaInput',
     mdaPercent: 'restTimeMdaInput',
@@ -764,6 +768,34 @@ function _syncRestTimeDisplayUnits() {
         button.classList.toggle('active', selected);
         button.setAttribute('aria-pressed', String(selected));
     });
+}
+
+function _syncGsdDisplayUnits() {
+    document.querySelectorAll('[data-action="gsd-display-unit"]').forEach(button => {
+        const selected = button.dataset.arg === _gsdDisplayUnit;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+    });
+}
+
+function _syncGsdTableHeaders() {
+    const unit = _gsdDisplayUnit === 'sec' ? 'seconds' : 'minutes';
+    const headers = {
+        gsdBasicHeader: `rest_time_basic_${unit}`,
+        gsdElementBasicHeader: `rest_time_basic_${unit}`,
+        gsdElementDetailBasicHeader: `rest_time_basic_${unit}`,
+        gsdPaHeader: `rest_time_pa_${unit}`,
+        gsdDelayHeader: `rest_time_delay_${unit}`,
+        gsdTotalHeader: `rest_time_total_${unit}`,
+        gsdCHeader: `rest_time_c_${unit}`,
+        gsdSmvHeader: `rest_time_smv_${unit}`,
+    };
+    for (const [id, key] of Object.entries(headers)) {
+        const header = document.getElementById(id);
+        if (!header) continue;
+        header.dataset.key = key;
+        header.textContent = t(key);
+    }
 }
 
 function _syncRestTimeTableHeaders() {
@@ -936,6 +968,197 @@ export function calculateRestTimeUI() {
     }
 }
 
+function _renderGsdMetadata(metadata) {
+    const container = document.getElementById('gsdMetadata');
+    if (!container) return;
+
+    const fields = [
+        ['gsdCode', 'gsd_meta_code'],
+        ['mc', 'gsd_meta_mc'],
+        ['rpm', 'gsd_meta_rpm'],
+        ['stitch', 'gsd_meta_stitch'],
+    ];
+    const items = [];
+    for (const [field, labelKey] of fields) {
+        const value = metadata?.[field];
+        if (typeof value !== 'string' || value.trim() === '') continue;
+
+        const item = document.createElement('span');
+        item.className = 'gsd-metadata-item';
+        const label = document.createElement('span');
+        label.className = 'lang-text';
+        label.dataset.key = labelKey;
+        label.textContent = t(labelKey);
+        const detail = document.createElement('strong');
+        detail.textContent = value;
+        item.append(label, document.createTextNode(': '), detail);
+        items.push(item);
+    }
+    container.replaceChildren(...items);
+    container.hidden = items.length === 0;
+}
+
+export function calculateGsdElementUI() {
+    _syncGsdTableHeaders();
+    const tmuFactor = parseNum(document.querySelector(`input[name="${REST_TIME_TMU_FACTOR_NAME}"]:checked`)?.value);
+    const breakdown = _gsdImported ? calcRestTimeBreakdown({
+        ..._gsdImported.summary,
+        raPercent: parseNum(document.getElementById(REST_TIME_SETTING_IDS.raPercent)?.value),
+        mdaPercent: parseNum(document.getElementById(REST_TIME_SETTING_IDS.mdaPercent)?.value),
+        caPercent: parseNum(document.getElementById(REST_TIME_SETTING_IDS.caPercent)?.value),
+        tmuFactor,
+    }) : null;
+    const fixed = value => {
+        const converted = convertRestTimeMinutes(value, _gsdDisplayUnit);
+        return Number.isFinite(converted) ? converted.toFixed(_gsdDisplayUnit === 'sec' ? 2 : 4) : '—';
+    };
+    const output = (id, value) => {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value;
+    };
+
+    for (const key of ['manual', 'machine', 'bundle']) {
+        const row = breakdown?.rows[key];
+        const prefix = `gsd${key[0].toUpperCase()}${key.slice(1)}`;
+        const source = _gsdImported?.summary[`${key}Tmu`];
+        output(`${prefix}Tmu`, Number.isFinite(source) ? source.toFixed(1) : '—');
+        output(`${prefix}Basic`, fixed(row?.basicMinutes));
+        output(`${prefix}Pa`, fixed(row?.paMinutes));
+        output(`${prefix}Delay`, key === 'machine' ? fixed(row?.delayMinutes) : t('rest_time_not_applicable'));
+        output(`${prefix}Total`, fixed(row?.totalMinutes));
+        output(`${prefix}C`, fixed(row?.cMinutes));
+    }
+    const totals = breakdown?.totals;
+    output('gsdTotalTmu', Number.isFinite(totals?.tmu) ? totals.tmu.toFixed(1) : '—');
+    output('gsdTotalBasic', fixed(totals?.basicMinutes));
+    output('gsdTotalPa', fixed(totals?.paMinutes));
+    output('gsdTotalDelay', fixed(totals?.delayMinutes));
+    output('gsdTotalMinutes', fixed(totals?.totalMinutes));
+    output('gsdTotalC', fixed(totals?.cMinutes));
+    output('gsdSmv', fixed(totals?.smvMinutes));
+    document.querySelectorAll('[data-gsd-basic-index]').forEach(element => {
+        const source = _gsdImported?.elements[Number(element.dataset.gsdBasicIndex)];
+        const basicMinutes = gsdBasicMinutes(source, tmuFactor);
+        element.textContent = fixed(basicMinutes);
+    });
+    const elementTotals = _gsdImported?.elements.reduce((sum, element) => ({
+        tmu: sum.tmu + (Number.isFinite(element.totalTmu) ? element.totalTmu : 0),
+        basic: sum.basic + (gsdBasicMinutes(element, tmuFactor) ?? 0),
+    }), { tmu: 0, basic: 0 });
+    output('gsdElementsTotalTmu', Number.isFinite(elementTotals?.tmu) ? elementTotals.tmu.toFixed(1) : '—');
+    output('gsdElementsTotalBasic', fixed(elementTotals?.basic));
+}
+
+export async function importGsdCsv(file) {
+    const message = document.getElementById('gsdImportMessage');
+    const details = document.getElementById('gsdElementsDetails');
+    const body = document.getElementById('gsdElementsBody');
+    const count = document.getElementById('gsdElementCount');
+    if (!file) return;
+    try {
+        const imported = parseGsdCsv(await file.text());
+        _gsdImported = imported;
+        if (message) {
+            message.hidden = true;
+            message.textContent = '';
+            message.removeAttribute('data-key');
+        }
+        _renderGsdMetadata(imported.metadata);
+        if (count) count.textContent = ` · ${imported.elements.length}`;
+        if (body) {
+            body.replaceChildren(...imported.elements.map((element, index) => {
+                const row = document.createElement('tr');
+                const values = [element.number, element.type, element.code, element.title,
+                    Number.isFinite(element.frequency) ? element.frequency : '—',
+                    Number.isFinite(element.totalTmu) ? element.totalTmu.toFixed(1) : '—'];
+                for (const [columnIndex, value] of values.entries()) {
+                    const cell = document.createElement('td');
+                    if (columnIndex === 3) {
+                        const trigger = document.createElement('button');
+                        trigger.type = 'button';
+                        trigger.className = 'gsd-element-cell-trigger';
+                        trigger.dataset.action = 'gsd-element-detail';
+                        trigger.dataset.arg = String(index);
+                        trigger.textContent = String(value || '—');
+                        trigger.title = String(value || '—');
+                        cell.append(trigger);
+                    } else {
+                        cell.textContent = String(value ?? '');
+                    }
+                    row.append(cell);
+                }
+                const basicCell = document.createElement('td');
+                const basicOutput = document.createElement('output');
+                basicOutput.dataset.gsdBasicIndex = String(index);
+                basicCell.append(basicOutput);
+                row.append(basicCell);
+                return row;
+            }));
+        }
+        if (details) details.hidden = false;
+        calculateGsdElementUI();
+    } catch {
+        _gsdImported = null;
+        if (message) {
+            message.hidden = false;
+            message.dataset.key = 'gsd_import_invalid';
+            message.textContent = t('gsd_import_invalid');
+        }
+        _renderGsdMetadata(null);
+        if (count) count.textContent = '';
+        if (body) body.replaceChildren();
+        if (details) details.hidden = true;
+        calculateGsdElementUI();
+    }
+}
+
+export function openGsdElementTool() {
+    if (document.getElementById('toolsModal')?.style.display === 'none') openToolsModal();
+    _restoreRestTimeInputs();
+    _setToolsPage('gsd-element');
+    _syncGsdDisplayUnits();
+    calculateGsdElementUI();
+}
+
+export function setGsdDisplayUnit(unit) {
+    if (unit !== 'min' && unit !== 'sec') return;
+    _gsdDisplayUnit = unit;
+    _syncGsdDisplayUnits();
+    calculateGsdElementUI();
+}
+
+export function openGsdElementDetail(index) {
+    const element = _gsdImported?.elements[Number(index)];
+    if (!element) return;
+    _gsdDetailReturnFocus = document.activeElement;
+    const setText = (id, value) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = value;
+    };
+    const tmuFactor = parseNum(document.querySelector(`input[name="${REST_TIME_TMU_FACTOR_NAME}"]:checked`)?.value);
+    const basicMinutes = gsdBasicMinutes(element, tmuFactor);
+    setText('gsdElementDetailMeta', `#${element.number} · ${element.type}${element.code ? ` · ${element.code}` : ''}`);
+    setText('gsdElementDetailName', element.title || '—');
+    setText('gsdElementDetailDescription', element.description || '—');
+    setText('gsdElementDetailFrequency', Number.isFinite(element.frequency) ? String(element.frequency) : '—');
+    setText('gsdElementDetailTmu', Number.isFinite(element.totalTmu) ? element.totalTmu.toFixed(1) : '—');
+    const displayedBasic = convertRestTimeMinutes(basicMinutes, _gsdDisplayUnit);
+    setText('gsdElementDetailBasic', Number.isFinite(displayedBasic)
+        ? displayedBasic.toFixed(_gsdDisplayUnit === 'sec' ? 2 : 4) : '—');
+    const modal = document.getElementById('gsdElementDetailModal');
+    if (modal) modal.style.display = 'flex';
+    modal?.querySelector('[data-action="gsd-element-detail-close"]')?.focus({ preventScroll: true });
+}
+
+export function closeGsdElementDetail() {
+    const modal = document.getElementById('gsdElementDetailModal');
+    if (modal) modal.style.display = 'none';
+    if (_gsdDetailReturnFocus instanceof HTMLElement && _gsdDetailReturnFocus.isConnected) {
+        _gsdDetailReturnFocus.focus({ preventScroll: true });
+    }
+    _gsdDetailReturnFocus = null;
+}
+
 export function openRestTimeTool() {
     if (document.getElementById('toolsModal')?.style.display === 'none') openToolsModal();
     _restoreRestTimeInputs();
@@ -1005,16 +1228,18 @@ function _setToolsPage(page) {
     const showCapacity = page === 'capacity';
     const showManpower = page === 'manpower';
     const showRestTime = page === 'rest-time';
+    const showGsdElement = page === 'gsd-element';
     const showLineBalance = page === 'line-balance';
     const showLineEfficiency = page === 'line-efficiency';
     const capacityPanel = document.getElementById('dailyCapacityPanel');
     const manpowerPanel = document.getElementById('manpowerPanel');
     const restTimePanel = document.getElementById('restTimePanel');
+    const gsdElementPanel = document.getElementById('gsdElementPanel');
     const lineBalancePanel = document.getElementById('lineBalancePanel');
     const lineEfficiencyPanel = document.getElementById('lineEfficiencyPanel');
     if (!showCapacity && capacityPanel?.style.display !== 'none') saveDailyCapacityInputs();
     if (!showManpower && manpowerPanel?.style.display !== 'none') saveManpowerInputs();
-    if (!showRestTime && restTimePanel?.style.display !== 'none') saveRestTimeInputs();
+    if (!showRestTime && !showGsdElement && (restTimePanel?.style.display !== 'none' || gsdElementPanel?.style.display !== 'none')) saveRestTimeInputs();
     if (!showLineBalance && lineBalancePanel?.style.display !== 'none') saveLineBalanceInputs();
     if (!showLineEfficiency && lineEfficiencyPanel?.style.display !== 'none') saveLineEfficiencyInputs();
     if (!showCapacity) closeDailyCapacityTimeMenu();
@@ -1027,10 +1252,11 @@ function _setToolsPage(page) {
     const manpowerClearButton = document.getElementById('manpowerClearButton');
     const lineBalanceClearButton = document.getElementById('lineBalanceClearButton');
     const lineEfficiencyClearButton = document.getElementById('lineEfficiencyClearButton');
-    if (menuPanel) menuPanel.style.display = showCapacity || showManpower || showRestTime || showLineBalance || showLineEfficiency ? 'none' : 'flex';
+    if (menuPanel) menuPanel.style.display = showCapacity || showManpower || showRestTime || showGsdElement || showLineBalance || showLineEfficiency ? 'none' : 'flex';
     if (capacityPanel) capacityPanel.style.display = showCapacity ? '' : 'none';
     if (manpowerPanel) manpowerPanel.style.display = showManpower ? '' : 'none';
     if (restTimePanel) restTimePanel.style.display = showRestTime ? '' : 'none';
+    if (gsdElementPanel) gsdElementPanel.style.display = showGsdElement ? '' : 'none';
     if (lineBalancePanel) lineBalancePanel.style.display = showLineBalance ? '' : 'none';
     if (lineEfficiencyPanel) lineEfficiencyPanel.style.display = showLineEfficiency ? '' : 'none';
     if (clock) {
@@ -1046,7 +1272,7 @@ function _setToolsPage(page) {
     footerActions?.querySelector('[data-action="daily-capacity-clear"]')?.style.setProperty('display', showCapacity ? '' : 'none');
     if (title) {
         title.dataset.key = showCapacity ? 'daily_capacity_title' : showManpower ? 'manpower_title'
-            : showRestTime ? 'rest_time_title' : showLineBalance ? 'line_balance_title'
+            : showRestTime ? 'rest_time_title' : showGsdElement ? 'gsd_element_title' : showLineBalance ? 'line_balance_title'
                 : showLineEfficiency ? 'line_efficiency_title' : 'tools_title';
         title.textContent = t(title.dataset.key);
     }
@@ -1076,6 +1302,7 @@ export function closeToolsModal() {
     if (document.getElementById('dailyCapacityPanel')?.style.display !== 'none') saveDailyCapacityInputs();
     if (document.getElementById('manpowerPanel')?.style.display !== 'none') saveManpowerInputs();
     if (document.getElementById('restTimePanel')?.style.display !== 'none') saveRestTimeInputs();
+    if (document.getElementById('gsdElementPanel')?.style.display !== 'none') saveRestTimeInputs();
     if (document.getElementById('lineBalancePanel')?.style.display !== 'none') saveLineBalanceInputs();
     if (document.getElementById('lineEfficiencyPanel')?.style.display !== 'none') saveLineEfficiencyInputs();
     closeDailyCapacityRandomModal(false);
@@ -1096,10 +1323,11 @@ export function toolsBack() {
     const capacityPanel = document.getElementById('dailyCapacityPanel');
     const manpowerPanel = document.getElementById('manpowerPanel');
     const restTimePanel = document.getElementById('restTimePanel');
+    const gsdElementPanel = document.getElementById('gsdElementPanel');
     const lineBalancePanel = document.getElementById('lineBalancePanel');
     const lineEfficiencyPanel = document.getElementById('lineEfficiencyPanel');
     if (capacityPanel?.style.display !== 'none' || manpowerPanel?.style.display !== 'none'
-        || restTimePanel?.style.display !== 'none' || lineBalancePanel?.style.display !== 'none'
+        || restTimePanel?.style.display !== 'none' || gsdElementPanel?.style.display !== 'none' || lineBalancePanel?.style.display !== 'none'
         || lineEfficiencyPanel?.style.display !== 'none') {
         _setToolsPage('menu');
         document.querySelector('#toolsMenuPanel .tools-card')?.focus({ preventScroll: true });
@@ -5099,6 +5327,12 @@ document.addEventListener('keydown', e => {
         }
         if (document.getElementById('restTimeConfig')?.style.display === 'flex') {
             closeRestTimeConfig();
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            return;
+        }
+        if (document.getElementById('gsdElementDetailModal')?.style.display === 'flex') {
+            closeGsdElementDetail();
             e.preventDefault();
             e.stopImmediatePropagation();
             return;

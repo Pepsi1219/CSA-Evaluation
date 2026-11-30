@@ -34,8 +34,14 @@ export function setChartMode(mode) {
 export function renderChartFromCache() {
     const tChart = document.getElementById('learningChart');
     if (!tChart) return;
-    if (!_chartCache.data.length) { tChart.style.display = 'none'; return; }
+    if (!_chartCache.data.length) {
+        tChart.classList.add('is-chart-placeholder');
+        tChart.style.display = 'block';
+        tChart.innerHTML = renderEmptySVGChart();
+        return;
+    }
 
+    tChart.classList.remove('is-chart-placeholder');
     tChart.style.display = 'block';
     const { data, targetPcs, effTarget, currentEff, currentPcs } = _chartCache;
     const isPcs    = chartMode === 'pcs' && targetPcs > 0;
@@ -61,11 +67,39 @@ export function renderChartFromCache() {
     ${renderSVGChart(values, target, unit)}`;
 }
 
+    function renderEmptySVGChart() {
+        const W = 400, H = 200;
+        const p = { t: 10, r: 18, b: 22, l: 30 };
+        const cw = W - p.l - p.r;
+        const ch = H - p.t - p.b;
+        const y = value => p.t + ch - (value / 100) * ch;
+        const grid = [0, 25, 50, 75, 100].map(value => `
+          <line x1="${p.l}" y1="${y(value)}" x2="${p.l+cw}" y2="${y(value)}"
+              stroke="var(--border)" stroke-width="1"/>
+          <text x="${p.l-5}" y="${y(value)+4}" font-size="10" text-anchor="end"
+              fill="var(--text-3)" font-family="var(--font)">${value}</text>`).join('');
+        const xLabels = Array.from({ length: 6 }, (_, day) => `
+          <text x="${p.l+(day/5)*cw}" y="${p.t+ch+14}" font-size="10" text-anchor="middle"
+              fill="var(--text-3)" font-family="var(--font)">${day}</text>`).join('');
+        const ariaLabel = t('chart_aria');
+
+        return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;"
+                 role="img" aria-label="${ariaLabel}">
+          <title>${ariaLabel}</title>
+          ${grid}
+          <line x1="${p.l}" y1="${p.t}" x2="${p.l}" y2="${p.t+ch}"
+              stroke="var(--border-strong)" stroke-width="1.5"/>
+          <line x1="${p.l}" y1="${p.t+ch}" x2="${p.l+cw}" y2="${p.t+ch}"
+              stroke="var(--border-strong)" stroke-width="1.5"/>
+          ${xLabels}
+        </svg>`;
+    }
+
 export function renderSVGChart(values, target, unit) {
     const n = values.length;
     if (n === 0) return '';
 
-    const W = 400, H = 180;
+    const W = 400, H = 200;
     const p = { t: 10, r: 18, b: 22, l: 30 };
     const cw = W - p.l - p.r;
     const ch = H - p.t - p.b;

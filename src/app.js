@@ -998,53 +998,86 @@ function _renderGsdMetadata(metadata) {
 export function calculateGsdElementUI() {
     _syncGsdTableHeaders();
     const tmuFactor = parseNum(document.querySelector(`input[name="${REST_TIME_TMU_FACTOR_NAME}"]:checked`)?.value);
-    const breakdown = _gsdImported ? calcRestTimeBreakdown({
+    const compareEnabled = Boolean(_gsdImported && document.getElementById('gsdCompareFactorToggle')?.checked);
+    const alternateFactor = tmuFactor === 0.0005 ? 0.0006 : 0.0005;
+    const breakdownInputs = _gsdImported ? {
         ..._gsdImported.summary,
         raPercent: parseNum(document.getElementById(REST_TIME_SETTING_IDS.raPercent)?.value),
         mdaPercent: parseNum(document.getElementById(REST_TIME_SETTING_IDS.mdaPercent)?.value),
         caPercent: parseNum(document.getElementById(REST_TIME_SETTING_IDS.caPercent)?.value),
-        tmuFactor,
-    }) : null;
+    } : null;
+    const breakdown = breakdownInputs ? calcRestTimeBreakdown({ ...breakdownInputs, tmuFactor }) : null;
+    const comparisonBreakdown = compareEnabled
+        ? calcRestTimeBreakdown({ ...breakdownInputs, tmuFactor: alternateFactor })
+        : null;
+    document.getElementById('gsdElementPanel')?.classList.toggle('gsd-compare-active', compareEnabled);
     const fixed = value => {
         const converted = convertRestTimeMinutes(value, _gsdDisplayUnit);
         return Number.isFinite(converted) ? converted.toFixed(_gsdDisplayUnit === 'sec' ? 2 : 4) : '—';
     };
-    const output = (id, value) => {
-        const element = document.getElementById(id);
-        if (element) element.textContent = value;
+    const deltaMinutes = (current, alternate) => {
+        if (!compareEnabled || !Number.isFinite(current) || !Number.isFinite(alternate)) return null;
+        return convertRestTimeMinutes(alternate - current, _gsdDisplayUnit);
+    };
+    const renderValue = (element, value, delta = null, precision = 4, suffix = '') => {
+        if (!element) return;
+        element.textContent = value;
+        if (!compareEnabled || !Number.isFinite(delta)) return;
+        const roundedDelta = Number(delta.toFixed(precision));
+        if (roundedDelta === 0) return;
+        const marker = document.createElement('span');
+        marker.className = 'gsd-value-delta';
+        marker.dataset.trend = roundedDelta > 0 ? 'up' : 'down';
+        marker.textContent = `${roundedDelta > 0 ? '▲ +' : '▼ −'}${Math.abs(roundedDelta).toFixed(precision)}${suffix}`;
+        element.append(marker);
+    };
+    const output = (id, value, delta = null, precision = 4, suffix = '') => {
+        renderValue(document.getElementById(id), value, delta, precision, suffix);
     };
 
     for (const key of ['manual', 'machine', 'bundle']) {
         const row = breakdown?.rows[key];
+        const comparisonRow = comparisonBreakdown?.rows[key];
         const prefix = `gsd${key[0].toUpperCase()}${key.slice(1)}`;
         const source = _gsdImported?.summary[`${key}Tmu`];
         output(`${prefix}Tmu`, Number.isFinite(source) ? source.toFixed(1) : '—');
-        output(`${prefix}Basic`, fixed(row?.basicMinutes));
-        output(`${prefix}Pa`, fixed(row?.paMinutes));
-        output(`${prefix}Delay`, key === 'machine' ? fixed(row?.delayMinutes) : t('rest_time_not_applicable'));
-        output(`${prefix}Total`, fixed(row?.totalMinutes));
-        output(`${prefix}C`, fixed(row?.cMinutes));
+        output(`${prefix}Basic`, fixed(row?.basicMinutes), deltaMinutes(row?.basicMinutes, comparisonRow?.basicMinutes));
+        output(`${prefix}Pa`, fixed(row?.paMinutes), deltaMinutes(row?.paMinutes, comparisonRow?.paMinutes));
+        output(`${prefix}Delay`, key === 'machine' ? fixed(row?.delayMinutes) : t('rest_time_not_applicable'),
+            key === 'machine' ? deltaMinutes(row?.delayMinutes, comparisonRow?.delayMinutes) : null);
+        output(`${prefix}Total`, fixed(row?.totalMinutes), deltaMinutes(row?.totalMinutes, comparisonRow?.totalMinutes));
+        output(`${prefix}C`, fixed(row?.cMinutes), deltaMinutes(row?.cMinutes, comparisonRow?.cMinutes));
     }
     const totals = breakdown?.totals;
+    const comparisonTotals = comparisonBreakdown?.totals;
     output('gsdTotalTmu', Number.isFinite(totals?.tmu) ? totals.tmu.toFixed(1) : '—');
-    output('gsdTotalBasic', fixed(totals?.basicMinutes));
-    output('gsdTotalPa', fixed(totals?.paMinutes));
-    output('gsdTotalDelay', fixed(totals?.delayMinutes));
-    output('gsdTotalMinutes', fixed(totals?.totalMinutes));
-    output('gsdTotalC', fixed(totals?.cMinutes));
-    output('gsdSmv', fixed(totals?.smvMinutes));
+    output('gsdTotalBasic', fixed(totals?.basicMinutes), deltaMinutes(totals?.basicMinutes, comparisonTotals?.basicMinutes));
+    output('gsdTotalPa', fixed(totals?.paMinutes), deltaMinutes(totals?.paMinutes, comparisonTotals?.paMinutes));
+    output('gsdTotalDelay', fixed(totals?.delayMinutes), deltaMinutes(totals?.delayMinutes, comparisonTotals?.delayMinutes));
+    output('gsdTotalMinutes', fixed(totals?.totalMinutes), deltaMinutes(totals?.totalMinutes, comparisonTotals?.totalMinutes));
+    output('gsdTotalC', fixed(totals?.cMinutes), deltaMinutes(totals?.cMinutes, comparisonTotals?.cMinutes));
+    output('gsdSmv', fixed(totals?.smvMinutes), deltaMinutes(totals?.smvMinutes, comparisonTotals?.smvMinutes));
 
     const smvMinutes = totals?.smvMinutes;
+    const comparisonSmvMinutes = comparisonTotals?.smvMinutes;
     const output100 = Number.isFinite(smvMinutes) && smvMinutes > 0 ? 60 / smvMinutes : null;
+    const comparisonOutput100 = Number.isFinite(comparisonSmvMinutes) && comparisonSmvMinutes > 0
+        ? 60 / comparisonSmvMinutes : null;
     const allowedTarget = Number.isFinite(smvMinutes) && smvMinutes > 0
         ? smvMinutes / (GSD_CARD_TARGET_EFFICIENCY / 100)
         : null;
+    const comparisonAllowedTarget = Number.isFinite(comparisonSmvMinutes) && comparisonSmvMinutes > 0
+        ? comparisonSmvMinutes / (GSD_CARD_TARGET_EFFICIENCY / 100)
+        : null;
     const outputTarget = allowedTarget > 0 ? 60 / allowedTarget : null;
+    const comparisonOutputTarget = comparisonAllowedTarget > 0 ? 60 / comparisonAllowedTarget : null;
     output('gsdCardEfficiencyTarget', `${GSD_CARD_TARGET_EFFICIENCY}%`);
-    output('gsdCardAllowed100', fixed(smvMinutes));
-    output('gsdCardAllowedTarget', fixed(allowedTarget));
-    output('gsdCardOutput100', Number.isFinite(output100) ? output100.toFixed(2) : '—');
-    output('gsdCardOutputTarget', Number.isFinite(outputTarget) ? outputTarget.toFixed(2) : '—');
+    output('gsdCardAllowed100', fixed(smvMinutes), deltaMinutes(smvMinutes, comparisonSmvMinutes));
+    output('gsdCardAllowedTarget', fixed(allowedTarget), deltaMinutes(allowedTarget, comparisonAllowedTarget));
+    output('gsdCardOutput100', Number.isFinite(output100) ? output100.toFixed(2) : '—',
+        Number.isFinite(output100) && Number.isFinite(comparisonOutput100) ? comparisonOutput100 - output100 : null, 2);
+    output('gsdCardOutputTarget', Number.isFinite(outputTarget) ? outputTarget.toFixed(2) : '—',
+        Number.isFinite(outputTarget) && Number.isFinite(comparisonOutputTarget) ? comparisonOutputTarget - outputTarget : null, 2);
 
     const humanBasic = (breakdown?.rows.manual?.basicMinutes ?? 0) + (breakdown?.rows.bundle?.basicMinutes ?? 0);
     const machineBasic = breakdown?.rows.machine?.basicMinutes ?? 0;
@@ -1056,14 +1089,18 @@ export function calculateGsdElementUI() {
     document.querySelectorAll('[data-gsd-basic-index]').forEach(element => {
         const source = _gsdImported?.elements[Number(element.dataset.gsdBasicIndex)];
         const basicMinutes = gsdBasicMinutes(source, tmuFactor);
-        element.textContent = fixed(basicMinutes);
+        const comparisonBasicMinutes = compareEnabled ? gsdBasicMinutes(source, alternateFactor) : null;
+        renderValue(element, fixed(basicMinutes), deltaMinutes(basicMinutes, comparisonBasicMinutes));
     });
     const elementTotals = _gsdImported?.elements.reduce((sum, element) => ({
         tmu: sum.tmu + (Number.isFinite(element.totalTmu) ? element.totalTmu : 0),
         basic: sum.basic + (gsdBasicMinutes(element, tmuFactor) ?? 0),
     }), { tmu: 0, basic: 0 });
+    const comparisonElementBasic = compareEnabled ? _gsdImported.elements.reduce((sum, element) => (
+        sum + (gsdBasicMinutes(element, alternateFactor) ?? 0)
+    ), 0) : null;
     output('gsdElementsTotalTmu', Number.isFinite(elementTotals?.tmu) ? elementTotals.tmu.toFixed(1) : '—');
-    output('gsdElementsTotalBasic', fixed(elementTotals?.basic));
+    output('gsdElementsTotalBasic', fixed(elementTotals?.basic), deltaMinutes(elementTotals?.basic, comparisonElementBasic));
 }
 
 export function exportGsdCsv() {
@@ -4705,7 +4742,7 @@ function _runHeavyUpdate() {
     const tChart = document.getElementById('learningChart');
 
     if (tGrid) {
-        if (duration > 0 && gap > 0) {
+        if (sam > 0 && currentActualEff > 0 && duration > 0 && gap > 0) {
             if (!_tracked.training) {
                 _tracked.training = true;
                 gaTrack('use_training_plan', { days: Math.min(duration, MAX_TRAINING_DAYS)|0 });
@@ -4738,10 +4775,20 @@ function _runHeavyUpdate() {
             });
             renderChartFromCache();
         } else {
-            tGrid.innerHTML = '';
+            const showDesktopPreview = window.matchMedia('(min-width: 1024px)').matches;
+            tGrid.innerHTML = showDesktopPreview
+                ? Array.from({ length: 12 }, () => `
+                    <div class="day-card day-card-placeholder" aria-hidden="true">
+                        <span class="day-placeholder-line day-placeholder-label"></span>
+                        <div class="day-card-body">
+                            <span class="day-placeholder-line day-placeholder-eff"></span>
+                            <span class="day-placeholder-line day-placeholder-pcs"></span>
+                        </div>
+                    </div>`).join('')
+                : '';
             setChartCache({ data: [], targetPcs: 0, effTarget: 0 });
             resetChartAnimation();  // arm the draw-in animation for the next time
-            if (tChart) tChart.style.display = 'none';
+            if (tChart) renderChartFromCache();
         }
     }
 

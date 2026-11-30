@@ -58,21 +58,12 @@
         <div class="header-top">
             <div class="brand">
                 <button type="button" class="brand-mark" data-action="tools-open" aria-haspopup="dialog" aria-controls="toolsModal">
-                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="5" y="2.5" width="14" height="19" rx="3" stroke-width="1.8"/>
-                        <rect x="8" y="5.5" width="8" height="3" rx="1.2" fill="currentColor" stroke="none"/>
-                        <circle cx="9"  cy="12.5" r="1" fill="currentColor" stroke="none"/>
-                        <circle cx="12" cy="12.5" r="1" fill="currentColor" stroke="none"/>
-                        <circle cx="15" cy="12.5" r="1" fill="currentColor" stroke="none"/>
-                        <circle cx="9"  cy="16.5" r="1" fill="currentColor" stroke="none"/>
-                        <circle cx="12" cy="16.5" r="1" fill="currentColor" stroke="none"/>
-                        <circle cx="15" cy="16.5" r="1" fill="currentColor" stroke="none"/>
-                    </svg>
+                    <img src="/logo.svg" alt="" aria-hidden="true">
                     <span class="tools-visually-hidden lang-text" data-key="tools_open">เปิดเครื่องมือ</span>
                 </button>
                 <div class="brand-text">
-                    <h1 class="glass-title">Industrial Engineering Calculator</h1>
-                    <p class="brand-sub lang-text" data-key="brand_sub">เครื่องมือประเมินประสิทธิภาพ</p>
+                    <h1 class="glass-title">NAN YANG TEXTILE GROUP</h1>
+                    <p class="brand-sub">Industrial Engineering Calculator</p>
                 </div>
             </div>
                 <!-- All header actions collapse into one overflow menu to save space -->
@@ -372,7 +363,7 @@
 <!-- ============ Footer ============ -->
 <footer class="app-footer">
     <hr>
-    <p>© CSA Evaluation ·     <span id="appVersion">v1.30.92</span></p>
+    <p>© CSA Evaluation ·     <span id="appVersion">v1.30.113</span></p>
 </footer>
 
 <!-- ============ Mobile bottom navigation ============ -->
@@ -989,6 +980,17 @@
 
         <section class="tools-menu-panel" id="toolsMenuPanel">
             <p class="tools-page-intro lang-text" data-key="tools_choose">เลือกเครื่องมือ</p>
+            <button type="button" class="tools-card" data-action="tools-stopwatch-open">
+                <span class="tools-card-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+                        <circle cx="12" cy="13" r="7.5"></circle><path d="M12 9v4.5l2.7 1.7M9.5 2.5h5M12 2.5v3"></path>
+                    </svg>
+                </span>
+                <span class="tools-card-copy">
+                    <span class="tools-card-title lang-text" data-key="sw_open">จับเวลา</span>
+                </span>
+                <svg class="tools-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
             <button type="button" class="tools-card" data-action="daily-capacity-open">
                 <span class="tools-card-icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
@@ -1333,9 +1335,21 @@
         </section>
         <section class="rest-time-panel" id="restTimePanel" style="display:none;">
             <div class="rest-time-toolbar">
-                <div class="unit-toggle-group rest-time-display-unit" role="group" aria-label="หน่วยแสดงผล">
-                    <button type="button" class="unit-toggle-btn active" data-action="rest-time-display-unit" data-arg="min" aria-pressed="true"><span class="lang-text" data-key="unit_min">นาที</span></button>
-                    <button type="button" class="unit-toggle-btn" data-action="rest-time-display-unit" data-arg="sec" aria-pressed="false"><span class="lang-text" data-key="unit_sec">วินาที</span></button>
+                <div class="rest-time-selectors">
+                    <div class="gsd-element-selector-group">
+                        <span class="gsd-element-selector-label lang-text" data-key="gsd_time_unit_label">หน่วยเวลา</span>
+                        <div class="unit-toggle-group rest-time-display-unit" role="group" aria-label="หน่วยแสดงผล">
+                            <button type="button" class="unit-toggle-btn active" data-action="rest-time-display-unit" data-arg="min" aria-pressed="true"><span class="lang-text" data-key="unit_min">นาที</span></button>
+                            <button type="button" class="unit-toggle-btn" data-action="rest-time-display-unit" data-arg="sec" aria-pressed="false"><span class="lang-text" data-key="unit_sec">วินาที</span></button>
+                        </div>
+                    </div>
+                    <div class="gsd-element-selector-group">
+                        <span class="gsd-element-selector-label lang-text" data-key="gsd_tmu_constant_label">ค่าคงที่</span>
+                        <div class="gsd-factor-toggle" role="radiogroup" aria-label="TMU factor">
+                            <label class="gsd-factor-toggle-option"><input type="radio" name="restTimeTmuFactor" value="0.0005" checked><span>0.0005</span></label>
+                            <label class="gsd-factor-toggle-option"><input type="radio" name="restTimeTmuFactor" value="0.0006"><span>0.0006</span></label>
+                        </div>
+                    </div>
                 </div>
                 <button type="button" class="rest-time-settings-btn" data-action="rest-time-config-open" data-key-title="rest_time_settings" data-key-aria-label="rest_time_settings" title="ตั้งค่า Allowances" aria-label="ตั้งค่า Allowances"><span aria-hidden="true">⚙</span></button>
             </div>
@@ -1419,9 +1433,21 @@
                     </div>
                 </div>
                 <div class="gsd-element-controls">
-                    <div class="unit-toggle-group gsd-display-unit" role="group" aria-label="หน่วยแสดงผล">
-                        <button type="button" class="unit-toggle-btn active" data-action="gsd-display-unit" data-arg="min" aria-pressed="true"><span class="lang-text" data-key="unit_min">นาที</span></button>
-                        <button type="button" class="unit-toggle-btn" data-action="gsd-display-unit" data-arg="sec" aria-pressed="false"><span class="lang-text" data-key="unit_sec">วินาที</span></button>
+                    <div class="gsd-element-selectors">
+                        <div class="gsd-element-selector-group">
+                            <span class="gsd-element-selector-label lang-text" data-key="gsd_time_unit_label">หน่วยเวลา</span>
+                            <div class="unit-toggle-group gsd-display-unit" role="group" aria-label="หน่วยแสดงผล">
+                                <button type="button" class="unit-toggle-btn active" data-action="gsd-display-unit" data-arg="min" aria-pressed="true"><span class="lang-text" data-key="unit_min">นาที</span></button>
+                                <button type="button" class="unit-toggle-btn" data-action="gsd-display-unit" data-arg="sec" aria-pressed="false"><span class="lang-text" data-key="unit_sec">วินาที</span></button>
+                            </div>
+                        </div>
+                        <div class="gsd-element-selector-group">
+                            <span class="gsd-element-selector-label lang-text" data-key="gsd_tmu_constant_label">ค่าคงที่</span>
+                            <div class="gsd-factor-toggle" role="radiogroup" aria-label="TMU factor">
+                                <label class="gsd-factor-toggle-option"><input type="radio" name="restTimeTmuFactor" value="0.0005" checked><span>0.0005</span></label>
+                                <label class="gsd-factor-toggle-option"><input type="radio" name="restTimeTmuFactor" value="0.0006"><span>0.0006</span></label>
+                            </div>
+                        </div>
                     </div>
                     <div class="gsd-element-actions">
                         <input type="file" id="gsdCsvFileInput" accept=".csv,text/csv" hidden>
@@ -1540,11 +1566,11 @@
                     </div>
                 </fieldset>
                 <fieldset class="rest-time-settings-fieldset">
-                    <legend class="lang-text" data-key="rest_time_factor">ตัวคูณ TMU</legend>
-                    <div class="rest-time-factor-options" role="radiogroup" aria-label="TMU factor">
-                        <label class="rest-time-factor-card"><input type="radio" name="restTimeTmuFactor" value="0.0005" checked><span>0.0005</span></label>
-                        <label class="rest-time-factor-card"><input type="radio" name="restTimeTmuFactor" value="0.0006"><span>0.0006</span></label>
-                    </div>
+                    <legend id="gsdCompareFactorLabel" class="lang-text" data-key="gsd_compare_factor_label">เปรียบเทียบ Constant</legend>
+                    <label class="gsd-compare-toggle">
+                        <input type="checkbox" id="gsdCompareFactorToggle" role="switch" aria-labelledby="gsdCompareFactorLabel">
+                        <span class="gsd-compare-toggle-track" aria-hidden="true"></span>
+                    </label>
                 </fieldset>
             </section>
         </div>

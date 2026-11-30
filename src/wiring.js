@@ -90,6 +90,7 @@ document.querySelectorAll('input[name="restTimeTmuFactor"]').forEach(input => in
     calculateGsdElementUI();
     saveRestTimeInputs();
 }));
+document.getElementById('gsdCompareFactorToggle')?.addEventListener('change', calculateGsdElementUI);
 document.getElementById('gsdCsvFileInput')?.addEventListener('change', event => {
     const input = event.currentTarget;
     importGsdCsv(input.files?.[0]);
@@ -195,6 +196,7 @@ const ACTIONS = {
     settings:       () => { openSettingsModal(); closeActionsMenu(); },
     reset:          () => { resetForm();        closeActionsMenu(); },
     'tools-open':   () => openToolsModal(),
+    'tools-stopwatch-open': () => { closeToolsModal(); openStopwatchModal(); },
     'mobile-home':  () => scrollToTop(),
     'tools-back':   () => toolsBack(),
     'daily-capacity-open': () => openDailyCapacityTool(),

@@ -57,15 +57,15 @@
     <header class="app-header">
         <div class="header-top">
             <div class="brand">
-                <button type="button" class="brand-mark" data-action="tools-open" aria-haspopup="dialog" aria-controls="toolsModal">
+                <div class="brand-mark" aria-hidden="true">
                     <img src="/logo.svg" alt="" aria-hidden="true">
-                    <span class="tools-visually-hidden lang-text" data-key="tools_open">เปิดเครื่องมือ</span>
-                </button>
+                </div>
                 <div class="brand-text">
                     <h1 class="glass-title">NAN YANG TEXTILE GROUP</h1>
                     <p class="brand-sub">Industrial Engineering Calculator</p>
                 </div>
             </div>
+            <div class="header-actions">
                 <!-- All header actions collapse into one overflow menu to save space -->
                 <div class="actions-menu" id="actionsMenu">
                     <button type="button" class="actions-trigger" id="actionsTrigger" aria-haspopup="true" aria-expanded="false" aria-label="Menu">
@@ -157,6 +157,15 @@
                         </button>
                     </div>
                 </div>
+                <button type="button" class="icon-btn tools-menu-trigger" data-action="tools-open"
+                        aria-haspopup="dialog" aria-controls="toolsModal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <span class="tools-visually-hidden lang-text" data-key="tools_open">เปิดเครื่องมือ</span>
+                </button>
+            </div>
         </div>
     </header>
 
@@ -363,7 +372,7 @@
 <!-- ============ Footer ============ -->
 <footer class="app-footer">
     <hr>
-    <p>© CSA Evaluation · <span id="appVersion">v1.30.128</span></p>
+    <p>© CSA Evaluation · <span id="appVersion">v1.30.146</span></p>
 </footer>
 
 <!-- ============ Mobile bottom navigation ============ -->
@@ -1057,6 +1066,8 @@
                 </span>
                 <svg class="tools-card-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
+            <div class="tools-card tools-card-placeholder" aria-hidden="true"></div>
+            <div class="tools-card tools-card-placeholder" aria-hidden="true"></div>
         </section>
 
         <section class="daily-capacity-panel" id="dailyCapacityPanel" style="display:none;">
@@ -1454,14 +1465,23 @@
                         <div class="gsd-element-import-group">
                             <div id="gsdMetadata" class="gsd-metadata" hidden></div>
                             <button type="button" class="btn-submit gsd-element-import-btn" data-action="gsd-file-open">
-                                <span class="lang-text" data-key="gsd_import_button">นำเข้าไฟล์ CSV</span>
+                                <svg class="gsd-element-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 15V3m-4 4 4-4 4 4M5 13v6h14v-6"/>
+                                </svg>
+                                <span class="gsd-element-action-label lang-text" data-key="gsd_import_button">นำเข้าไฟล์ CSV</span>
                             </button>
                         </div>
-                            <button type="button" id="gsdExportPdfButton" class="gsd-element-export-btn gsd-element-export-pdf-btn" data-action="gsd-export-pdf" hidden>
-                                <span class="lang-text" data-key="gsd_export_pdf_button">Export PDF</span>
-                            </button>
+                        <button type="button" id="gsdExportPdfButton" class="gsd-element-export-btn gsd-element-export-pdf-btn" data-action="gsd-export-pdf" hidden>
+                            <svg class="gsd-element-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 3h10l4 4v14H5zM14 3v5h5M8 16h2a1.5 1.5 0 0 0 0-3H8v5m6-5v5m0-5h1.5a2.5 2.5 0 0 1 0 5H14"/>
+                            </svg>
+                            <span class="gsd-element-action-label lang-text" data-key="gsd_export_pdf_button">Export PDF</span>
+                        </button>
                         <button type="button" id="gsdExportCsvButton" class="gsd-element-export-btn" data-action="gsd-export-csv" hidden>
-                            <span class="lang-text" data-key="gsd_export_button">Export CSV</span>
+                            <svg class="gsd-element-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 3h10l4 4v14H5zM14 3v5h5M12 11v7m-3-3 3 3 3-3"/>
+                            </svg>
+                            <span class="gsd-element-action-label lang-text" data-key="gsd_export_button">Export CSV</span>
                         </button>
                         <button type="button" class="rest-time-settings-btn" data-action="rest-time-config-open" data-key-title="rest_time_settings" data-key-aria-label="rest_time_settings" title="ตั้งค่า" aria-label="ตั้งค่า"><span aria-hidden="true">⚙</span></button>
                     </div>

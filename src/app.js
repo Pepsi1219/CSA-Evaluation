@@ -233,6 +233,8 @@ function resetTimer() {
 }
 
 // ---- Stopwatch Modal ----
+let _swReturnToTools = false;
+
 export function openStopwatchModal() {
     gaTrack('open_stopwatch');
     document.getElementById('swModal').style.display = 'flex';
@@ -242,6 +244,12 @@ export function openStopwatchModal() {
     // Reflect current mode's panel visibility (also renders IE panels when active)
     _swSyncModePanels();
     swSetupKeyboardWatch();
+}
+
+export function openStopwatchFromTools() {
+    closeToolsModal();
+    openStopwatchModal();
+    _swReturnToTools = true;
 }
 
 export function closeStopwatchModal() {
@@ -268,6 +276,7 @@ export function closeStopwatchModal() {
     document.body.style.overflow = '';
     swTeardownKeyboardWatch();
     saveStopwatchState();
+    _swReturnToTools = false;
 }
 
 // ---- Tools menu / daily-capacity calculator ----
@@ -1500,7 +1509,7 @@ function _setToolsPage(page) {
     const manpowerClearButton = document.getElementById('manpowerClearButton');
     const lineBalanceClearButton = document.getElementById('lineBalanceClearButton');
     const lineEfficiencyClearButton = document.getElementById('lineEfficiencyClearButton');
-    if (menuPanel) menuPanel.style.display = showCapacity || showManpower || showRestTime || showGsdElement || showLineBalance || showLineEfficiency ? 'none' : 'flex';
+    if (menuPanel) menuPanel.style.display = showCapacity || showManpower || showRestTime || showGsdElement || showLineBalance || showLineEfficiency ? 'none' : 'grid';
     if (capacityPanel) capacityPanel.style.display = showCapacity ? '' : 'none';
     if (manpowerPanel) manpowerPanel.style.display = showManpower ? '' : 'none';
     if (restTimePanel) restTimePanel.style.display = showRestTime ? '' : 'none';
@@ -5608,7 +5617,11 @@ document.addEventListener('keydown', e => {
         if (swModal?.style.display === 'flex') {
             const hasOpenInfo = document.querySelector('.sw-stat-desc.sw-show');
             if (hasOpenInfo) swCloseStatInfo();
-            else closeStopwatchModal();
+            else {
+                const returnToTools = _swReturnToTools;
+                closeStopwatchModal();
+                if (returnToTools) openToolsModal();
+            }
         } else {
             swCloseStatInfo();
         }

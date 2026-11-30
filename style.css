@@ -278,8 +278,6 @@ body {
     color: #fff;
     border: 0;
     padding: 0;
-    cursor: pointer;
-    transition: transform 0.14s var(--ease-spring), box-shadow 0.18s;
 }
 .brand-mark img {
     display: block;
@@ -287,10 +285,6 @@ body {
     height: 100%;
     object-fit: contain;
 }
-.brand-mark:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(139, 92, 246, 0.4); }
-.brand-mark:active { transform: scale(0.96); }
-.brand-mark:focus-visible { outline: 3px solid var(--accent-300); outline-offset: 3px; }
-
 .brand-text { min-width: 0; }
 
 .glass-title {
@@ -342,6 +336,16 @@ body {
     border-color: var(--danger-soft);
 }
 .icon-btn svg { width: 18px; height: 18px; }
+.tools-menu-trigger {
+    background: var(--accent-50);
+    border-color: var(--accent-100);
+    color: var(--accent-700);
+}
+.tools-menu-trigger:hover {
+    background: var(--accent-100);
+    border-color: var(--accent-300);
+    color: var(--accent-700);
+}
 
 /* ---- 6. Actions Overflow Menu -----------------------------
    One trigger button that collapses every header action. Shows the
@@ -1302,6 +1306,13 @@ label {
 
 /* ---- 18. Responsive --------------------------------------- */
 @media (max-width: 560px) {
+    .eff-section > .section-title-row { padding-bottom: var(--sp-2); }
+    #trainCurveToggle { transform: translateY(var(--sp-2)); }
+    #trainCurveToggle .chart-toggle-btn {
+        min-height: 32px;
+        padding: 6px 12px;
+        font-size: 11px;
+    }
     /* Edge-to-edge: the card becomes the whole viewport (native-app feel)
        instead of a rounded card floating inside a gradient margin. */
     body { padding: 0 0 calc(78px + env(safe-area-inset-bottom, 0px)); }
@@ -2532,6 +2543,13 @@ label {
     .day-card-placeholder { display: block; }
     #learningChart.is-chart-placeholder { display: block !important; }
     .training-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #trainCurveToggle { transform: translateY(12px); }
+    #trainCurveToggle .chart-toggle-btn {
+        min-height: 30px;
+        padding: 5px 10px;
+        font-size: 10px;
+    }
+    #learningChart .chart-axis-label { font-size: 8px; }
 }
 @media print {
     .panels { display: block !important; column-count: 1 !important; }
@@ -3231,8 +3249,16 @@ body.boot-login .container { visibility: hidden; }
     white-space: nowrap;
     border: 0;
 }
-.tools-overlay { z-index: 3000; }
+.tools-overlay { z-index: 3020; }
 .tools-overlay .sw-page { max-width: none; padding-bottom: calc(env(safe-area-inset-bottom, 32px) + 72px); }
+@media (min-width: 1024px) {
+    #actionsMenu [data-action="reset"] { display: none; }
+    #dailyCapacityFooterActions { display: none !important; }
+    .tools-overlay { top: 0; }
+    #swModal { top: 0; z-index: 3020; }
+    #tsConfigModal,
+    #ieRatingModal { top: 0; z-index: 3030; }
+}
 .tools-header-title {
     flex: 1 1 auto;
     min-width: 0;
@@ -3262,7 +3288,18 @@ body.boot-login .container { visibility: hidden; }
 .daily-capacity-panel,
 .manpower-panel,
 .rest-time-panel { padding: 12px 20px 24px; }
-.tools-menu-panel { flex-direction: column; gap: 12px; }
+.tools-menu-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 12px;
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+}
+@media (min-width: 768px) {
+    .tools-menu-panel { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
 .manpower-panel { color: var(--text-1); }
 .rest-time-panel { color: var(--text-1); }
 .gsd-element-panel { padding: 12px 20px 24px; color: var(--text-1); }
@@ -3277,7 +3314,14 @@ body.boot-login .container { visibility: hidden; }
 @media (min-width: 768px) {
     .gsd-element-selectors { transform: translateY(20px); }
 }
+@media (min-width: 801px) {
+    .gsd-element-import-btn,
+    .gsd-element-actions > .gsd-element-export-btn,
+    .gsd-element-actions > .rest-time-settings-btn { top: 30px; }
+}
 .gsd-element-actions { grid-column: 3; grid-row: 1; display: flex; flex: 0 0 auto; align-items: center; gap: var(--sp-2); }
+.gsd-element-actions > .gsd-element-export-btn { position: relative; top: 16px; }
+.gsd-element-actions > .rest-time-settings-btn { position: relative; top: 16px; width: 36px; height: 36px; }
 .gsd-factor-toggle { height: 32px; box-sizing: border-box; display: inline-flex; flex: 0 0 auto; align-items: center; gap: 2px; padding: 2px; border-radius: var(--r-full); background: var(--surface-3); }
 .gsd-factor-toggle-option { position: relative; display: inline-flex; min-height: 28px; align-items: center; justify-content: center; padding: 3px 8px; border-radius: var(--r-full); color: var(--text-2); font-family: var(--font); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
 .gsd-factor-toggle-option:has(input:checked) { background: var(--surface); color: var(--accent-700); box-shadow: var(--sh-xs); }
@@ -3297,9 +3341,12 @@ body.boot-login .container { visibility: hidden; }
 .gsd-compare-active .gsd-element-summary-wrap .tools-data-table td,
 .gsd-compare-active .gsd-element-list-table td { height: 58px; }
 .gsd-element-import-group { position: relative; display: flex; align-items: center; }
-.gsd-element-import-btn { flex: 0 0 auto; min-height: 40px; padding: 10px 14px; white-space: nowrap; }
+.gsd-element-import-btn { position: relative; top: 16px; box-sizing: border-box; flex: 0 0 auto; height: 36px; min-height: 36px; padding: 7px 12px; font-size: 12px; line-height: 1.2; white-space: nowrap; }
 .gsd-element-export-btn { order: -1; flex: 0 0 auto; min-height: 40px; padding: 9px 14px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text-1); font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
-.gsd-element-export-pdf-btn { order: -2; }
+.gsd-element-export-pdf-btn { order: -2; box-sizing: border-box; height: 32px; min-height: 32px; padding: 5px 9px; font-size: 11px; }
+.gsd-element-export-btn:not(.gsd-element-export-pdf-btn) { box-sizing: border-box; height: 36px; min-height: 36px; padding: 7px 12px; font-size: 12px; line-height: 1.2; }
+.gsd-element-action-icon { display: none; width: 18px; height: 18px; }
+.gsd-element-export-btn[hidden] { display: none !important; }
 .gsd-element-export-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
 .gsd-element-export-btn:focus-visible { outline: 2px solid var(--accent-600); outline-offset: 2px; }
 .gsd-print-report { display: none; }
@@ -3567,31 +3614,40 @@ body.boot-login .container { visibility: hidden; }
     .rest-time-table output { font-size: 9px; }
 }
 .tools-page-intro {
+    grid-column: 1 / -1;
     margin: 0;
     color: var(--text-2);
     font-size: 14px;
     line-height: 1.5;
 }
 .tools-card {
+    position: relative;
     width: 100%;
-    min-height: 76px;
+    min-height: 132px;
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 20px;
-    align-items: center;
-    gap: 12px;
-    padding: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: 10px;
+    padding: 18px 12px;
     border: 1px solid var(--border);
     border-radius: var(--r-md);
     background: var(--surface);
     color: var(--text-1);
     font-family: var(--font);
-    text-align: left;
+    text-align: center;
     cursor: pointer;
     transition: border-color 0.15s, background 0.15s, transform 0.12s var(--ease-spring);
 }
-.tools-card:hover { border-color: var(--accent-400); background: var(--surface-2); }
+.tools-card:hover:not(.tools-card-placeholder) { border-color: var(--accent-400); background: var(--surface-2); }
 .tools-card:active { transform: scale(0.99); }
 .tools-card:focus-visible { outline: 3px solid var(--accent-300); outline-offset: 2px; }
+.tools-card-placeholder {
+    border-style: dashed;
+    background: var(--surface-2);
+    cursor: default;
+}
+.tools-card-placeholder:active { transform: none; }
 .tools-card-icon {
     width: 44px;
     height: 44px;
@@ -3601,10 +3657,10 @@ body.boot-login .container { visibility: hidden; }
     background: var(--accent-50);
     color: var(--accent-700);
 }
-.tools-card-copy { min-width: 0; display: grid; gap: 4px; }
+.tools-card-copy { min-width: 0; display: grid; justify-items: center; gap: 4px; }
 .tools-card-title { font-size: 15px; font-weight: 700; line-height: 1.3; }
 .tools-card-subtitle { color: var(--text-3); font-size: 12px; line-height: 1.4; }
-.tools-card-chevron { color: var(--text-3); }
+.tools-card-chevron { position: absolute; top: 12px; right: 12px; color: var(--text-3); }
 .daily-capacity-grid > .input-group > label,
 .daily-capacity-grid > .input-group > .label-row {
     display: flex;
@@ -3953,9 +4009,41 @@ body.boot-login .container { visibility: hidden; }
     .gsd-element-selectors,
     .gsd-element-actions { grid-column: auto; grid-row: auto; }
     .gsd-element-selectors { max-width: 100%; flex-wrap: wrap; transform: none; }
-    .gsd-element-actions { max-width: 100%; min-width: 0; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
-    .gsd-element-import-btn { min-height: 36px; padding: 7px 12px; font-size: 10px; line-height: 1.2; }
-    .gsd-element-actions .rest-time-settings-btn { width: 36px; height: 36px; font-size: 19px; }
+    .gsd-element-actions { max-width: 100%; min-width: 0; margin-left: auto; flex-wrap: nowrap; justify-content: flex-end; }
+    .gsd-element-import-btn,
+    .gsd-element-actions > .gsd-element-export-btn,
+    .gsd-element-actions > .rest-time-settings-btn {
+        position: relative;
+        top: 0;
+        box-sizing: border-box;
+        display: grid;
+        width: 36px;
+        height: 36px;
+        min-height: 36px;
+        place-items: center;
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: var(--r-sm);
+        background: var(--surface);
+        color: var(--text-1);
+        box-shadow: none;
+    }
+    .gsd-element-import-btn,
+    .gsd-element-export-btn:not(.gsd-element-export-pdf-btn) { font-size: 10px; }
+    .gsd-element-export-pdf-btn { width: 36px; height: 36px; min-height: 36px; padding: 0; }
+    .gsd-element-action-icon { display: block; }
+    .gsd-element-action-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+    .gsd-element-actions .rest-time-settings-btn { font-size: 19px; }
     .gsd-metadata { display: none; }
     .gsd-element-detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .manpower-results { grid-template-columns: 1fr; }

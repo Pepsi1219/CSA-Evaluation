@@ -76,10 +76,10 @@ export function renderChartFromCache() {
         const grid = [0, 25, 50, 75, 100].map(value => `
           <line x1="${p.l}" y1="${y(value)}" x2="${p.l+cw}" y2="${y(value)}"
               stroke="var(--border)" stroke-width="1"/>
-          <text x="${p.l-5}" y="${y(value)+4}" font-size="10" text-anchor="end"
+          <text x="${p.l-5}" y="${y(value)+4}" font-size="10" text-anchor="end" class="chart-axis-label"
               fill="var(--text-3)" font-family="var(--font)">${value}</text>`).join('');
         const xLabels = Array.from({ length: 6 }, (_, day) => `
-          <text x="${p.l+(day/5)*cw}" y="${p.t+ch+14}" font-size="10" text-anchor="middle"
+          <text x="${p.l+(day/5)*cw}" y="${p.t+ch+14}" font-size="10" text-anchor="middle" class="chart-axis-label"
               fill="var(--text-3)" font-family="var(--font)">${day}</text>`).join('');
         const ariaLabel = t('chart_aria');
 
@@ -113,7 +113,7 @@ export function renderSVGChart(values, target, unit) {
         const v = Math.round(maxY * f), yv = y(v);
         return `<line x1="${p.l}" y1="${yv}" x2="${p.l+cw}" y2="${yv}"
                       stroke="var(--border)" stroke-width="1"/>
-                <text x="${p.l-5}" y="${yv+4}" font-size="10" text-anchor="end"
+                <text x="${p.l-5}" y="${yv+4}" font-size="10" text-anchor="end" class="chart-axis-label"
                       fill="var(--text-3)" font-family="var(--font)">${v}</text>`;
     }).join('');
 
@@ -175,7 +175,7 @@ export function renderSVGChart(values, target, unit) {
 
     // X labels — every unit (1, 2, 3, ...)
     const xLabels = values.map((d, i) =>
-        `<text x="${x(i)}" y="${p.t+ch+10}" font-size="10" text-anchor="middle"
+        `<text x="${x(i)}" y="${p.t+ch+10}" font-size="10" text-anchor="middle" class="chart-axis-label"
                fill="var(--text-3)" font-family="var(--font)">${d.day}</text>`
     ).join('');
 

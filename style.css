@@ -3521,8 +3521,12 @@ body.boot-login .container { visibility: hidden; }
 .manpower-result-main > span { color: var(--text-2); font-size: 12px; line-height: 1.4; }
 .manpower-result-detail strong,
 .manpower-result-main strong { margin-left: auto; color: var(--text-1); font-size: 16px; font-variant-numeric: tabular-nums; text-align: right; }
+.manpower-results [data-key="manpower_minutes"],
+.manpower-results [data-key="manpower_minutes_per_worker"],
+.manpower-results [data-key="manpower_people"] { font-size: 12px; font-weight: 400; }
 .manpower-result-main { border-color: var(--accent-300); background: var(--accent-50); }
 .manpower-result-main strong { color: var(--accent-700); font-size: 24px; }
+.manpower-results .is-placeholder { font-size: 12px; font-weight: 400; }
 .manpower-balance-note { margin: 14px 0 0; color: var(--text-2); font-size: 12px; line-height: 1.5; }
 @media (max-width: 700px) {
     .rest-time-results { grid-template-columns: 1fr; }
@@ -3914,6 +3918,8 @@ body.boot-login .container { visibility: hidden; }
 .capacity-recovery-progress-metric { padding: 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }
 .capacity-recovery-progress-metric > span { display: block; color: var(--text-2); font-size: 12px; line-height: 1.4; }
 .capacity-recovery-progress-metric strong { display: block; margin-top: 6px; color: var(--text-1); font-size: 19px; font-variant-numeric: tabular-nums; }
+.rest-time-dashboard .capacity-recovery-progress-metric strong { font-size: 14px; font-weight: 500; }
+.rest-time-dashboard .capacity-recovery-progress-metric strong .lang-text { font-size: 12px; font-weight: 400; }
 .capacity-recovery-progress-metric[data-status="ok"] strong { color: var(--success); }
 .capacity-recovery-progress-metric[data-status="bad"] strong { color: var(--danger); }
 .capacity-recovery-results { display: grid; gap: 12px; margin-top: 16px; }
@@ -3934,22 +3940,32 @@ body.boot-login .container { visibility: hidden; }
     .rest-time-grid,
     .daily-capacity-grid,
     .manpower-grid { gap: var(--sp-3); }
+    .manpower-grid.rest-time-main-inputs .glass-input { font-size: 14px; font-weight: 400; }
     .capacity-recovery .daily-capacity-grid { grid-template-columns: 1fr; }
     .capacity-recovery-progress { grid-template-columns: 1fr; }
     .daily-capacity-panel,
     .manpower-panel,
     .rest-time-panel,
     .gsd-element-panel { padding-left: 0; padding-right: 0; }
-    .gsd-element-toolbar { grid-template-columns: minmax(0, 1fr); }
+    .gsd-element-toolbar { grid-template-columns: minmax(0, 1fr); margin-bottom: var(--sp-3); }
     .gsd-element-file-control { grid-column: 1; grid-row: 1; }
     .gsd-element-controls { grid-column: 1; grid-row: 2; display: flex; width: 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); }
     .gsd-element-selectors,
     .gsd-element-actions { grid-column: auto; grid-row: auto; }
     .gsd-element-selectors { max-width: 100%; flex-wrap: wrap; transform: none; }
-    .gsd-element-actions { min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+    .gsd-element-actions { max-width: 100%; min-width: 0; margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+    .gsd-element-import-btn { min-height: 36px; padding: 7px 12px; font-size: 10px; line-height: 1.2; }
+    .gsd-element-actions .rest-time-settings-btn { width: 36px; height: 36px; font-size: 19px; }
     .gsd-metadata { display: none; }
     .gsd-element-detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .manpower-results { grid-template-columns: 1fr; }
+    .manpower-formula .manpower-equation { font-size: 22px; }
+    .line-balance-formula .manpower-equation { font-size: 16px; }
+    .line-balance-results .manpower-result-main strong { font-size: 16px; font-weight: 500; }
+    .daily-capacity-result-main strong { font-size: 16px; font-weight: 500; }
+    .daily-capacity-result-main .daily-capacity-result-unit { font-size: 12px; font-weight: 400; }
+    .capacity-recovery-metric strong { font-size: 14px; font-weight: 500; }
+    .capacity-recovery-metric strong .lang-text { font-size: 12px; font-weight: 400; }
 }
 .ie-sam-visually-hidden {
     position: absolute;

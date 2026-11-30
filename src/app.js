@@ -599,7 +599,11 @@ export function calculateManpowerUI() {
     );
     const resultIds = ['manpowerWorkContent', 'manpowerEffectiveTime', 'manpowerRequiredExact', 'manpowerHeadcount'];
     if (!result) {
-        resultIds.forEach(id => { document.getElementById(id).textContent = '—'; });
+        resultIds.forEach(id => {
+            const output = document.getElementById(id);
+            output.textContent = '—';
+            output.classList.add('is-placeholder');
+        });
         return;
     }
     const format = value => value.toLocaleString(undefined, { maximumFractionDigits: 2 });
@@ -607,6 +611,7 @@ export function calculateManpowerUI() {
     document.getElementById('manpowerEffectiveTime').textContent = format(result.effectiveAvailableTime);
     document.getElementById('manpowerRequiredExact').textContent = format(result.required);
     document.getElementById('manpowerHeadcount').textContent = result.headcount.toLocaleString();
+    resultIds.forEach(id => document.getElementById(id).classList.remove('is-placeholder'));
 }
 
 function _restoreLineBalanceInputs() {

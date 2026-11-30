@@ -44,6 +44,16 @@ test('parses the exported GSD summary and quoted element details', async () => {
         tmuFactor: 0.0005,
     });
     assert.equal(result.totals.smvMinutes.toFixed(4), parsed.summary.smv.toFixed(4));
+    const allowedTime100 = result.totals.smvMinutes;
+    const allowedTime80 = result.totals.smvMinutes / 0.8;
+    assert.equal(allowedTime100.toFixed(4), '0.8249');
+    assert.equal(allowedTime80.toFixed(4), '1.0311');
+    assert.equal((60 / allowedTime100).toFixed(2), '72.73');
+    assert.equal((60 / allowedTime80).toFixed(2), '58.19');
+    const humanBasic = result.rows.manual.basicMinutes + result.rows.bundle.basicMinutes;
+    const machineBasic = result.rows.machine.basicMinutes;
+    assert.equal((humanBasic / result.totals.basicMinutes * 100).toFixed(2), '64.23');
+    assert.equal((machineBasic / result.totals.basicMinutes * 100).toFixed(2), '35.77');
 });
 
 test('rejects CSV without the GSD summary', () => {

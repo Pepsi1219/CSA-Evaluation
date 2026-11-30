@@ -372,7 +372,7 @@
 <!-- ============ Footer ============ -->
 <footer class="app-footer">
     <hr>
-    <p>© CSA Evaluation · <span id="appVersion">v1.30.76</span></p>
+    <p>© CSA Evaluation ·     <span id="appVersion">v1.30.92</span></p>
 </footer>
 
 <!-- ============ Mobile bottom navigation ============ -->
@@ -1431,6 +1431,12 @@
                                 <span class="lang-text" data-key="gsd_import_button">นำเข้าไฟล์ CSV</span>
                             </button>
                         </div>
+                            <button type="button" id="gsdExportPdfButton" class="gsd-element-export-btn gsd-element-export-pdf-btn" data-action="gsd-export-pdf" hidden>
+                                <span class="lang-text" data-key="gsd_export_pdf_button">Export PDF</span>
+                            </button>
+                        <button type="button" id="gsdExportCsvButton" class="gsd-element-export-btn" data-action="gsd-export-csv" hidden>
+                            <span class="lang-text" data-key="gsd_export_button">Export CSV</span>
+                        </button>
                         <button type="button" class="rest-time-settings-btn" data-action="rest-time-config-open" data-key-title="rest_time_settings" data-key-aria-label="rest_time_settings" title="ตั้งค่า" aria-label="ตั้งค่า"><span aria-hidden="true">⚙</span></button>
                     </div>
                 </div>
@@ -1455,6 +1461,27 @@
                     </tbody>
                 </table>
             </div>
+            <section class="gsd-opportunity-panel" aria-label="GSD engineering opportunity" hidden>
+                <div class="gsd-opportunity-grid">
+                    <article class="gsd-opportunity-card">
+                        <h3 class="gsd-opportunity-card-title lang-text" data-key="gsd_card_capacity">Capacity</h3>
+                        <div class="gsd-opportunity-metric"><span class="lang-text" data-key="gsd_card_efficiency">Efficiency</span><output id="gsdCardEfficiency100">100%</output></div>
+                        <div class="gsd-opportunity-metric"><span class="lang-text" data-key="gsd_allowed_time">Allowed Time</span><output id="gsdCardAllowed100">—</output></div>
+                        <div class="gsd-opportunity-metric gsd-opportunity-metric-output"><span class="lang-text" data-key="gsd_card_output_hr">Output/hr</span><output id="gsdCardOutput100">—</output></div>
+                    </article>
+                    <article class="gsd-opportunity-card">
+                        <h3 class="gsd-opportunity-card-title lang-text" data-key="gsd_card_capacity">Capacity</h3>
+                        <div class="gsd-opportunity-metric"><span class="lang-text" data-key="gsd_card_efficiency">Efficiency</span><output id="gsdCardEfficiencyTarget">80%</output></div>
+                        <div class="gsd-opportunity-metric"><span class="lang-text" data-key="gsd_allowed_time">Allowed Time</span><output id="gsdCardAllowedTarget">—</output></div>
+                        <div class="gsd-opportunity-metric gsd-opportunity-metric-output"><span class="lang-text" data-key="gsd_card_output_hr">Output/hr</span><output id="gsdCardOutputTarget">—</output></div>
+                    </article>
+                    <article class="gsd-opportunity-card gsd-opportunity-card-engineering">
+                        <h3 class="gsd-opportunity-card-title lang-text" data-key="gsd_engineering_opportunity">Engineering Opportunity</h3>
+                        <div class="gsd-opportunity-metric"><span class="lang-text" data-key="gsd_human_time">Human Time (%)</span><output id="gsdHumanTime">—</output></div>
+                        <div class="gsd-opportunity-metric"><span class="lang-text" data-key="gsd_machine_time">Machine Time (%)</span><output id="gsdMachineTime">—</output></div>
+                    </article>
+                </div>
+            </section>
             <details id="gsdElementsDetails" class="gsd-elements-details" hidden>
                 <summary><span class="lang-text" data-key="gsd_elements_toggle">รายการ Element ในไฟล์</span><span id="gsdElementCount"></span></summary>
                 <div class="gsd-element-list-wrap" role="region" tabindex="0">

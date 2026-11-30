@@ -751,6 +751,7 @@ export function calculateLineEfficiencyUI() {
 }
 
 const REST_TIME_DEFAULT_SETTINGS = Object.freeze({ raPercent: '16', mdaPercent: '6', caPercent: '1', tmuFactor: '0.0005' });
+const GSD_CARD_TARGET_EFFICIENCY = 80;
 let _restTimeDisplayUnit = 'min';
 let _gsdDisplayUnit = 'min';
 let _gsdImported = null;
@@ -1032,6 +1033,26 @@ export function calculateGsdElementUI() {
     output('gsdTotalMinutes', fixed(totals?.totalMinutes));
     output('gsdTotalC', fixed(totals?.cMinutes));
     output('gsdSmv', fixed(totals?.smvMinutes));
+
+    const smvMinutes = totals?.smvMinutes;
+    const output100 = Number.isFinite(smvMinutes) && smvMinutes > 0 ? 60 / smvMinutes : null;
+    const allowedTarget = Number.isFinite(smvMinutes) && smvMinutes > 0
+        ? smvMinutes / (GSD_CARD_TARGET_EFFICIENCY / 100)
+        : null;
+    const outputTarget = allowedTarget > 0 ? 60 / allowedTarget : null;
+    output('gsdCardEfficiencyTarget', `${GSD_CARD_TARGET_EFFICIENCY}%`);
+    output('gsdCardAllowed100', fixed(smvMinutes));
+    output('gsdCardAllowedTarget', fixed(allowedTarget));
+    output('gsdCardOutput100', Number.isFinite(output100) ? output100.toFixed(2) : '—');
+    output('gsdCardOutputTarget', Number.isFinite(outputTarget) ? outputTarget.toFixed(2) : '—');
+
+    const humanBasic = (breakdown?.rows.manual?.basicMinutes ?? 0) + (breakdown?.rows.bundle?.basicMinutes ?? 0);
+    const machineBasic = breakdown?.rows.machine?.basicMinutes ?? 0;
+    const totalBasic = breakdown?.totals?.basicMinutes ?? 0;
+    const humanPercent = totalBasic > 0 ? humanBasic / totalBasic * 100 : null;
+    const machinePercent = totalBasic > 0 ? machineBasic / totalBasic * 100 : null;
+    output('gsdHumanTime', Number.isFinite(humanPercent) ? `${humanPercent.toFixed(2)}%` : '—');
+    output('gsdMachineTime', Number.isFinite(machinePercent) ? `${machinePercent.toFixed(2)}%` : '—');
     document.querySelectorAll('[data-gsd-basic-index]').forEach(element => {
         const source = _gsdImported?.elements[Number(element.dataset.gsdBasicIndex)];
         const basicMinutes = gsdBasicMinutes(source, tmuFactor);
@@ -1045,15 +1066,200 @@ export function calculateGsdElementUI() {
     output('gsdElementsTotalBasic', fixed(elementTotals?.basic));
 }
 
+export function exportGsdCsv() {
+    if (!_gsdImported) return;
+
+    const tmuFactor = parseNum(document.querySelector(`input[name="${REST_TIME_TMU_FACTOR_NAME}"]:checked`)?.value);
+    const breakdown = calcRestTimeBreakdown({
+        ..._gsdImported.summary,
+        raPercent: parseNum(document.getElementById(REST_TIME_SETTING_IDS.raPercent)?.value),
+        mdaPercent: parseNum(document.getElementById(REST_TIME_SETTING_IDS.mdaPercent)?.value),
+        caPercent: parseNum(document.getElementById(REST_TIME_SETTING_IDS.caPercent)?.value),
+        tmuFactor,
+    });
+    const unitLabel = _gsdDisplayUnit === 'sec' ? 'sec' : 'min';
+    const displayValue = value => {
+        const converted = convertRestTimeMinutes(value, _gsdDisplayUnit);
+        return Number.isFinite(converted) ? converted.toFixed(_gsdDisplayUnit === 'sec' ? 2 : 4) : '';
+    };
+    const rows = [
+        ['GSD Element Export'],
+        ['GSD Code', _gsdImported.metadata.gsdCode],
+        ['MC', _gsdImported.metadata.mc],
+        ['RPM', _gsdImported.metadata.rpm],
+        ['Stitch', _gsdImported.metadata.stitch],
+        ['Display unit', unitLabel],
+        [],
+        ['Component Breakdown'],
+        ['Component', 'TMU', `Basic (${unitLabel})`, `PA (${unitLabel})`, `Delay (${unitLabel})`,
+            `Total (${unitLabel})`, `C (${unitLabel})`, `SMV (${unitLabel})`],
+    ];
+    for (const key of ['manual', 'machine', 'bundle']) {
+        const row = breakdown?.rows[key];
+        const source = _gsdImported.summary[`${key}Tmu`];
+        rows.push([
+            key[0].toUpperCase() + key.slice(1),
+            Number.isFinite(source) ? source : '',
+            displayValue(row?.basicMinutes),
+            displayValue(row?.paMinutes),
+            key === 'machine' ? displayValue(row?.delayMinutes) : 'N/A',
+            displayValue(row?.totalMinutes),
+            displayValue(row?.cMinutes),
+            '',
+        ]);
+    }
+    const totals = breakdown?.totals;
+    rows.push([
+        'Totals',
+        Number.isFinite(totals?.tmu) ? totals.tmu : '',
+        displayValue(totals?.basicMinutes),
+        displayValue(totals?.paMinutes),
+        displayValue(totals?.delayMinutes),
+        displayValue(totals?.totalMinutes),
+        displayValue(totals?.cMinutes),
+        displayValue(totals?.smvMinutes),
+    ]);
+
+    const smvMinutes = totals?.smvMinutes;
+    const targetEfficiency = GSD_CARD_TARGET_EFFICIENCY;
+    const allowedTarget = Number.isFinite(smvMinutes) && smvMinutes > 0
+        ? smvMinutes / (targetEfficiency / 100)
+        : null;
+    const humanBasic = (breakdown?.rows.manual?.basicMinutes ?? 0) + (breakdown?.rows.bundle?.basicMinutes ?? 0);
+    const machineBasic = breakdown?.rows.machine?.basicMinutes ?? 0;
+    const totalBasic = totals?.basicMinutes ?? 0;
+    rows.push(
+        [],
+        ['Capacity and Engineering'],
+        ['Metric', 'Efficiency (%)', `Allowed Time (${unitLabel})`, 'Output/hr'],
+        ['Capacity', 100, displayValue(smvMinutes), Number.isFinite(smvMinutes) && smvMinutes > 0 ? (60 / smvMinutes).toFixed(2) : ''],
+        ['Capacity', targetEfficiency, displayValue(allowedTarget), allowedTarget > 0 ? (60 / allowedTarget).toFixed(2) : ''],
+        ['Human Time', '', totalBasic > 0 ? `${(humanBasic / totalBasic * 100).toFixed(2)}%` : '', ''],
+        ['Machine Time', '', totalBasic > 0 ? `${(machineBasic / totalBasic * 100).toFixed(2)}%` : '', ''],
+        [],
+        ['Elements'],
+        ['#', 'Type', 'Code', 'Title', 'Description', 'Frequency', 'Total TMU', `Basic (${unitLabel})`],
+    );
+    for (const element of _gsdImported.elements) {
+        rows.push([
+            element.number,
+            element.type,
+            element.code,
+            element.title,
+            element.description,
+            Number.isFinite(element.frequency) ? element.frequency : '',
+            Number.isFinite(element.totalTmu) ? element.totalTmu : '',
+            displayValue(gsdBasicMinutes(element, tmuFactor)),
+        ]);
+    }
+
+    const now = new Date();
+    const pad = value => String(value).padStart(2, '0');
+    const fileStamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
+    const code = _gsdImported.metadata.gsdCode?.replace(/[^a-zA-Z0-9_-]/g, '') || 'report';
+    const blob = new Blob([csvBuild(rows)], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `GSD-${code}-${fileStamp}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+    gaTrack('gsd_export_csv', { elements: _gsdImported.elements.length, unit: unitLabel });
+    showToast(t('gsd_export_success'));
+}
+
+export function exportGsdPdf() {
+    if (!_gsdImported || document.body.classList.contains('gsd-print-mode')) return;
+
+    const summary = document.querySelector('.gsd-element-summary-wrap')?.cloneNode(true);
+    const opportunity = document.querySelector('.gsd-opportunity-panel')?.cloneNode(true);
+    const elementTable = document.querySelector('.gsd-element-list-table')?.cloneNode(true);
+    if (!summary || !opportunity || !elementTable) {
+        throw new Error('GSD PDF report is missing required content.');
+    }
+
+    for (const clone of [summary, opportunity, elementTable]) {
+        clone.removeAttribute('hidden');
+        clone.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+    }
+    elementTable.querySelectorAll('button').forEach(button => {
+        const label = document.createElement('span');
+        label.textContent = button.textContent;
+        button.replaceWith(label);
+    });
+
+    const report = document.createElement('main');
+    report.className = 'gsd-print-report';
+    const header = document.createElement('header');
+    header.className = 'gsd-print-header';
+    const title = document.createElement('h1');
+    title.textContent = t('gsd_element_title');
+    const generated = document.createElement('p');
+    const now = new Date();
+    const pad = value => String(value).padStart(2, '0');
+    generated.textContent = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()}, ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+    header.append(title, generated);
+
+    const metadata = document.getElementById('gsdMetadata')?.cloneNode(true);
+    if (metadata) {
+        metadata.removeAttribute('id');
+        metadata.hidden = false;
+        metadata.classList.add('gsd-print-metadata');
+        metadata.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'));
+        header.append(metadata);
+    }
+    report.append(header);
+
+    const addSection = (headingKey, content) => {
+        const section = document.createElement('section');
+        section.className = 'gsd-print-section';
+        const heading = document.createElement('h2');
+        heading.textContent = t(headingKey);
+        section.append(heading, content);
+        report.append(section);
+    };
+    addSection('rest_time_component', summary);
+    addSection('gsd_engineering_opportunity', opportunity);
+    addSection('gsd_elements_toggle', elementTable);
+    document.body.append(report);
+    document.body.classList.add('gsd-print-mode');
+
+    const originalTitle = document.title;
+    const code = _gsdImported.metadata.gsdCode?.replace(/[^a-zA-Z0-9_-]/g, '') || 'report';
+    document.title = `GSD-${code}-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+    const cleanup = () => {
+        document.body.classList.remove('gsd-print-mode');
+        report.remove();
+        document.title = originalTitle;
+        window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup, { once: true });
+    gaTrack('gsd_export_pdf', { elements: _gsdImported.elements.length, unit: _gsdDisplayUnit });
+    try {
+        window.print();
+    } catch (error) {
+        cleanup();
+        throw error;
+    }
+}
+
 export async function importGsdCsv(file) {
     const message = document.getElementById('gsdImportMessage');
     const details = document.getElementById('gsdElementsDetails');
     const body = document.getElementById('gsdElementsBody');
     const count = document.getElementById('gsdElementCount');
+    const exportButton = document.getElementById('gsdExportCsvButton');
+    const exportPdfButton = document.getElementById('gsdExportPdfButton');
     if (!file) return;
     try {
         const imported = parseGsdCsv(await file.text());
         _gsdImported = imported;
+        const opportunityPanel = document.querySelector('.gsd-opportunity-panel');
+        if (opportunityPanel) opportunityPanel.hidden = false;
+        if (exportButton) exportButton.hidden = false;
+        if (exportPdfButton) exportPdfButton.hidden = false;
         if (message) {
             message.hidden = true;
             message.textContent = '';
@@ -1095,6 +1301,10 @@ export async function importGsdCsv(file) {
         calculateGsdElementUI();
     } catch {
         _gsdImported = null;
+        const opportunityPanel = document.querySelector('.gsd-opportunity-panel');
+        if (opportunityPanel) opportunityPanel.hidden = true;
+        if (exportButton) exportButton.hidden = true;
+        if (exportPdfButton) exportPdfButton.hidden = true;
         if (message) {
             message.hidden = false;
             message.dataset.key = 'gsd_import_invalid';

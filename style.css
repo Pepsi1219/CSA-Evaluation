@@ -3153,7 +3153,7 @@ body.boot-login .container { visibility: hidden; }
     border: 0;
 }
 .tools-overlay { z-index: 3000; }
-.tools-overlay .sw-page { max-width: 1200px; padding-bottom: calc(env(safe-area-inset-bottom, 32px) + 72px); }
+.tools-overlay .sw-page { max-width: none; padding-bottom: calc(env(safe-area-inset-bottom, 32px) + 72px); }
 .tools-header-title {
     flex: 1 1 auto;
     min-width: 0;

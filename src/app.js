@@ -5260,10 +5260,6 @@ document.getElementById('ieSamHelpModal')?.addEventListener('click', e => {
 document.getElementById('ieCtHelpModal')?.addEventListener('click', e => {
     if (e.target.id === 'ieCtHelpModal') closeIeCtHelp();
 });
-document.getElementById('toolsModal')?.addEventListener('click', e => {
-    if (e.target.id === 'toolsModal') closeToolsModal();
-});
-
 document.getElementById('actionsTrigger')?.addEventListener('click', e => {
     e.stopPropagation();
     toggleActionsMenu();

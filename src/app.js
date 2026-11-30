@@ -889,10 +889,6 @@ export function calculateRestTimeUI() {
         const converted = convertRestTimeMinutes(value, _restTimeDisplayUnit);
         return Number.isFinite(converted) ? converted.toFixed(_restTimeDisplayUnit === 'sec' ? 2 : 4) : '—';
     };
-    const formatSmv = value => {
-        const converted = convertRestTimeMinutes(value, _restTimeDisplayUnit);
-        return Number.isFinite(converted) ? converted.toFixed(4) : '—';
-    };
     const setOutput = (id, value) => {
         const output = document.getElementById(id);
         if (output) output.textContent = value;
@@ -913,7 +909,7 @@ export function calculateRestTimeUI() {
     setOutput('restTimeTotalDelay', formatFixed(totals?.delayMinutes));
     setOutput('restTimeTotalMinutes', formatFixed(totals?.totalMinutes));
     setOutput('restTimeTotalC', formatFixed(totals?.cMinutes));
-    setOutput('restTimeSmv', formatSmv(totals?.smvMinutes));
+    setOutput('restTimeSmv', formatFixed(totals?.smvMinutes));
 
     const result = totals ? calcRestTime(
         totals.smvMinutes,
